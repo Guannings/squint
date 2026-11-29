@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Squint</title>
+<style>
+/* VOICE   a small game with a cheeky name and sober test fields
+   IDEA    an optician's chart for monitors: a neutral grey housing, so the frame never tints what you are judging
+   PICTURE the live test field: faint digits, colour discs, scrolling lanes, five start lights, a flashed word
+   COLOUR  fixed neutral charcoal #121314 in every theme, warm white ink, one orange signal; green and red only for verdicts
+   TYPE    system sans; heavy weights for the eye-chart wordmark and the big readouts, tabular numerals
+   LAYOUT  left rail (wordmark, five tests with best scores, this-screen readout) beside the field and its controls; under 860px the rail folds into a top strip */
+:root{color-scheme:dark;--bg:#121314;--rail:#17181a;--panel:#1e2022;--line:#2e3134;--ink:#ecebe6;--mute:#989a94;--acc:#ff5a1f;--ok:#5fd08d;--bad:#ff6b81}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-columns:212px minmax(0,1fr)}
+/* rail */
+.side{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:16px 12px 10px;overflow-y:auto;scrollbar-width:thin}
+.logo{margin:0;font-weight:800;line-height:1;text-align:center;letter-spacing:.34em}
+.logo span{display:block;padding-left:.34em}
+.logo .r1{font-size:42px}
+.logo .r2{font-size:25px;margin-top:8px}
+.logo .r3{font-size:14px;margin-top:8px}
+.tag{margin:0 0 4px;text-align:center;color:var(--mute);font-size:13px}
+.tabs{display:flex;flex-direction:column;gap:3px}
+.tab{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:baseline;align-content:center;column-gap:6px;text-align:left;min-height:42px;padding:5px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mute)}
+.tab .tn{font-weight:800;font-variant-numeric:tabular-nums}
+.tab .tl{font-weight:650;font-size:15.5px;line-height:1.3}
+.tab .ts{grid-column:2;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tab .ts:empty{display:none}
+.tab:hover{background:#1c1e20;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.tab[aria-selected=true] .tn{color:var(--acc)}
+.tab[aria-selected=true] .ts{color:var(--mute)}
+.scr{margin-top:auto;border-top:1px solid var(--line);padding:10px 10px 0}
+.scr-h{font-size:12.5px;color:var(--mute)}
+.scr-hz{font-size:27px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scr-g{font-size:13.5px}
+.scr-w{font-size:12.5px;color:var(--bad);font-variant-numeric:tabular-nums}
+.credit{margin:0;padding:0 10px;font-size:12px;line-height:1.45;color:#7b7d77}
+/* main column */
+.main{display:flex;flex-direction:column;min-height:0;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 16px;border-bottom:1px solid var(--line);min-height:58px}
+.bl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bl b{font-size:17px;font-weight:750;white-space:nowrap}
+.sub{color:var(--mute);font-size:13.5px}
+.br{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;color:var(--mute);font-size:13.5px}
+.br strong{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.lives{color:var(--ink);letter-spacing:3px;font-size:13px}
+.tools{display:flex;gap:6px;padding:0 10px}
+.ghost,.mini{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:650;white-space:nowrap;color:var(--ink)}
+.mini{min-height:34px;font-size:14px}
+.ghost:hover,.mini:hover{border-color:#5a5e63}
+.icon{width:38px;padding:0;display:grid;place-items:center}
+#fs[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#121314}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:8px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:36px;padding:0 13px;border:0;border-right:1px solid var(--line);background:none;color:var(--mute);font-weight:650;font-size:14px;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#121314}
+.seg button:focus-visible{outline-offset:-3px}
+#stage{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;padding:14px 16px;overflow-y:auto}
+.view.on{display:flex}
+.area{position:relative;flex:1 1 auto;min-height:160px;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:#000}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px}
+.lab{color:var(--mute);font-size:14px;white-space:nowrap}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #3c3f43;background:var(--panel);font-weight:700;white-space:nowrap}
+.btn:hover{border-color:#62666b}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#170d07}
+.btn.pri:hover{border-color:#ffb08f}
+.btn.stop{background:#3a1b21;border-color:var(--bad);color:#ffdbe0}
+.note{margin:0;color:var(--mute);font-size:13.5px;text-align:center}
+.gmsg{min-height:44px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;text-align:center;font-weight:700}
+.gmsg.ok{color:var(--ok)}
+.gmsg.bad{color:var(--bad)}
+/* 1 contrast */
+#cArea.white{background:#fff}
+#cCv{position:absolute;inset:0;display:block}
+#cBlock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;display:none}
+#cHalo{position:absolute;inset:0;display:none}
+.hd{position:absolute;border-radius:50%;background:#fff}
+.hs{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:clamp(18px,2.6vw,30px);font-weight:600;padding:0 16px}
+.marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;border:2px solid var(--ok);border-radius:4px;transform:translate(-50%,-50%)}
+.mk span{position:absolute;left:100%;top:-2px;margin-left:5px;background:var(--ok);color:#0b1c12;font:800 13px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:4px 6px;border-radius:3px}
+.mk.l span{left:auto;right:100%;margin:0 5px 0 0}
+.mk.miss{border-color:var(--bad);border-style:dashed}
+.mk.miss span{background:var(--bad);color:#2a0a10}
+.veil{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:16px;font-weight:800;font-size:clamp(22px,3.4vw,38px);background:var(--rail);color:var(--ink)}
+.veil.done{display:grid}
+#cIn{min-height:44px;width:min(240px,54vw);padding:0 12px;border-radius:8px;border:1px solid #3c3f43;background:#0d0e0f;font:600 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em}
+#cIn::placeholder{letter-spacing:0;font-family:-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;color:#6c6f6a}
+.res{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;min-height:30px;font-weight:700}
+.res .ok{color:var(--ok)}
+.res .bad{color:var(--bad)}
+.dg{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:6px;border:1px solid;font:800 15px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.dg.bad{border-style:dashed}
+.xt{color:var(--mute);font-weight:600;font-size:14px}
+/* 2 colour */
+#kArea{display:grid;place-items:center;background:#0b0b0c}
+#kGrid{--gs:300px;display:grid;gap:clamp(5px,1.1vmin,10px);width:var(--gs);height:var(--gs)}
+.tile{border:0;padding:0;border-radius:50%;cursor:pointer;transition:transform .08s}
+.tile:active{transform:scale(.93)}
+.tile.x{filter:brightness(.34);cursor:default}
+.tile.ans{box-shadow:0 0 0 3px #0b0b0c,0 0 0 6px #fff}
+/* 3 motion */
+#mArea{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#050505}
+#mArea.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lane{display:flex;flex-direction:column;min-height:0}
+.lwin{position:relative;flex:1;min-height:0;overflow:hidden}
+.lane+.lane{border-left:1px solid var(--line)}
+.track{position:absolute;left:0;right:0;top:0;will-change:transform;padding:0 clamp(14px,3vw,44px)}
+.sl{font-size:clamp(16px,1.7vw,22px);line-height:1.85;color:#eef0f0}
+.sl i{font-style:normal;color:#70736e;font:600 .8em ui-monospace,Menlo,Consolas,monospace;margin-right:.9em}
+.ltag{flex:none;padding:6px 12px;border-bottom:1px solid var(--line);background:#0e0f10;font:700 13px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltag:empty{display:none}
+/* 4 reflex */
+#rArea{display:grid;place-items:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:16px;background:#0a0a0b}
+#rArea:focus-visible{outline:1px solid #8a8d88;outline-offset:-5px}
+#rMain{display:grid;grid-template-rows:auto minmax(clamp(140px,28vh,230px),auto);justify-items:center;row-gap:22px;max-width:100%}
+.gantry{display:flex;gap:clamp(7px,2.1vw,26px);padding:clamp(9px,1.7vw,20px) clamp(13px,2.5vw,30px);background:#1b1c1e;border:1px solid #33363a;border-radius:999px;max-width:100%}
+.lamp{width:clamp(34px,8.2vw,100px);aspect-ratio:1;border-radius:50%;background:#2a1113;box-shadow:inset 0 0 0 2px #40191c}
+.lamp.on{background:#ff2020;box-shadow:inset 0 0 0 2px #ff7a6e,0 0 26px rgba(255,40,30,.55)}
+.rbig{font-size:clamp(26px,4.4vw,50px);font-weight:800;line-height:1.15}
+.rbig.dim{color:var(--mute);font-weight:650}
+.rbig.bad{color:var(--bad)}
+.rnum{font-size:clamp(64px,12vw,140px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rnum small{font-size:.28em;font-weight:700;color:var(--mute);margin-left:.25em}
+.rsub{color:#d3d3ce;font-size:15px;margin-top:10px}
+.rkey{color:var(--mute);font-size:13.5px;margin-top:6px}
+.hist{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;min-height:34px;font-variant-numeric:tabular-nums}
+.rc{padding:4px 9px;border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.rc i{font-style:normal;color:var(--mute);font-weight:600;font-size:12.5px;margin-right:6px}
+.rc.best{border-color:var(--ok);color:var(--ok)}
+.ra{color:var(--mute);font-size:14px;margin-left:6px;white-space:nowrap}
+.ra b{color:var(--ink)}
+/* 5 flash */
+#xArea{display:grid;place-items:center;background:#0b0b0c;max-height:46vh}
+#xHint{position:absolute;left:0;right:0;top:calc(50% + 20px);text-align:center;color:#74776f;font-size:15px}
+#xFix{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc)}
+#xWord{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,9vw,112px);font-weight:800;letter-spacing:.06em;color:#fff;visibility:hidden;white-space:nowrap}
+input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
+.frv{font:700 14px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap}
+.badge{padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:800;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.badge.hot{border-color:var(--acc);color:var(--acc)}
+#xQ{text-align:center;color:var(--mute);font-size:14px;min-height:21px}
+#xOpts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(580px,100%);margin:0 auto;min-height:112px;align-content:start}
+.opt{position:relative;min-height:52px;border-radius:8px;border:1px solid #3c3f43;background:var(--panel);font-size:clamp(16px,2.3vw,21px);font-weight:700;letter-spacing:.04em}
+.opt:hover{border-color:#62666b}
+.opt kbd{position:absolute;left:7px;top:5px;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#7b7d77}
+.opt.good{background:#12351f;border-color:var(--ok);color:#d4ffe5}
+.opt.badc{background:#3a151c;border-color:var(--bad);color:#ffdbe0}
+/* focus mode: used when the page is not allowed real full screen */
+#app.imm{display:block}
+#app.imm .side{position:fixed;top:10px;right:12px;z-index:5;display:block;padding:0;border:0;background:none;overflow:visible}
+#app.imm .side>:not(.tools),#app.imm #lang,#app.imm .note{display:none}
+#app.imm .tools{padding:0}
+#app.imm .bar{padding-right:62px}
+@media (pointer:coarse){.keys{display:none}}
+@media (min-width:861px) and (max-height:650px){.tag,.credit{display:none}.side{gap:8px}}
+@media (max-width:860px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+.logo{text-align:left;letter-spacing:.14em;white-space:nowrap}
+.logo span{display:inline;padding:0}
+.logo .r1{font-size:25px}
+.logo .r2{font-size:19px;margin:0}
+.logo .r3{font-size:14px;margin:0}
+.tag,.credit,.scr-h{display:none}
+.scr{margin:0 0 0 auto;border:0;padding:0;text-align:right;line-height:1.2}
+.scr-hz{font-size:16px;line-height:1.2}
+.scr-g,.scr-w{font-size:12.5px}
+.tools{padding:0}
+.ghost{min-height:36px;padding:0 9px}
+.icon{width:36px}
+.tabs{order:3;flex-basis:100%;flex-direction:row;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px}
+.tab .ts{display:none}
+.bar{padding:8px 12px;min-height:0}
+.bar:not(:has(.seg,.br>*)){display:none}
+.bl b,.sub{display:none}
+.view{padding:10px 12px 12px}
+.btn{padding:0 14px}
+}
+@media (max-width:700px){
+#mArea.two{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+.lane+.lane{border-left:0;border-top:1px solid var(--line)}
+#xOpts{min-height:120px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <h1 class="logo" aria-label="Squint"><span class="r1" aria-hidden="true">S</span><span class="r2" aria-hidden="true">QU</span><span class="r3" aria-hidden="true">INT</span></h1>
+    <p class="tag" data-t="tagline">Can your eyes tell the difference?</p>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="contrast"><span class="tn">1</span><span class="tl" data-t="tab.contrast">Contrast</span><span class="ts" id="sc-contrast"></span></button>
+      <button class="tab" role="tab" data-tab="colour"><span class="tn">2</span><span class="tl" data-t="tab.colour">Colour</span><span class="ts" id="sc-colour"></span></button>
+      <button class="tab" role="tab" data-tab="motion"><span class="tn">3</span><span class="tl" data-t="tab.motion">Motion</span><span class="ts" id="sc-motion"></span></button>
+      <button class="tab" role="tab" data-tab="reflex"><span class="tn">4</span><span class="tl" data-t="tab.reflex">Reflex</span><span class="ts" id="sc-reflex"></span></button>
+      <button class="tab" role="tab" data-tab="flash"><span class="tn">5</span><span class="tl" data-t="tab.flash">Flash</span><span class="ts" id="sc-flash"></span></button>
+    </nav>
+    <div class="scr">
+      <div class="scr-h" data-t="scr.title">This screen</div>
+      <div class="scr-hz" id="hzV">-- Hz</div>
+      <div class="scr-g" id="gamV"></div>
+      <div class="scr-w" id="hzW" hidden></div>
+    </div>
+    <div class="tools">
+      <button class="ghost" id="lang">中文</button>
+      <button class="ghost icon" id="fs" data-ta="fs" aria-label="Full screen" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
+    </div>
+    <p class="credit" data-t="credit">Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.</p>
+  </aside>
+  <div class="main">
+    <header class="bar">
+      <div class="bl" id="barL"></div>
+      <div class="br" id="barR"></div>
+    </header>
+    <main id="stage">
+      <section class="view" id="v-contrast" role="tabpanel">
+        <div class="area" id="cArea">
+          <canvas id="cCv"></canvas>
+          <div id="cBlock"></div>
+          <div id="cHalo"></div>
+          <div class="marks" id="cMarks"></div>
+          <div class="veil" id="cVeil"></div>
+        </div>
+        <div class="ctl" id="cPlay">
+          <label class="lab" for="cIn" data-t="c.label">Digits you can see</label>
+          <input id="cIn" inputmode="numeric" autocomplete="off" spellcheck="false" data-tp="c.ph" placeholder="e.g. 379, any order">
+          <button class="btn pri" id="cCheck" data-t="c.check">Check</button>
+          <button class="btn" id="cNext">Next level</button>
+        </div>
+        <div class="res" id="cRes" aria-live="polite"></div>
+        <div class="ctl" id="cBlk" hidden>
+          <span class="lab" id="cBlkLab"></span>
+          <div class="seg"><button data-size="5">5%</button><button data-size="15">15%</button><button data-size="40">40%</button><button data-size="100">100%</button></div>
+        </div>
+        <div class="ctl" id="cHl" hidden>
+          <div class="seg"><button data-halo="dot" data-t="c.hDot">Dot</button><button data-halo="move" data-t="c.hMove">Orbit</button><button data-halo="sub" data-t="c.hSub">Subtitle</button><button data-halo="stars" data-t="c.hStar">Stars</button></div>
+        </div>
+        <p class="note" id="cNote"></p>
+      </section>
+
+      <section class="view" id="v-colour" role="tabpanel">
+        <div class="area" id="kArea"><div id="kGrid"></div></div>
+        <div class="gmsg" id="kMsg" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="v-motion" role="tabpanel">
+        <div class="area" id="mArea">
+          <div class="lane" id="mA"><div class="ltag" id="mTagA"></div><div class="lwin"><div class="track" id="mTrA"></div></div></div>
+          <div class="lane" id="mB" hidden><div class="ltag" id="mTagB"></div><div class="lwin"><div class="track" id="mTrB" aria-hidden="true"></div></div></div>
+        </div>
+        <div class="ctl">
+          <span class="lab" data-t="m.speed">Speed</span><div class="seg" id="mSpeed"></div>
+          <span class="lab" data-t="m.cmp">Compare</span><div class="seg" id="mDiv"></div>
+          <button class="btn" id="mPause">Pause</button>
+        </div>
+      </section>
+
+      <section class="view" id="v-reflex" role="tabpanel">
+        <div class="area idle" id="rArea" role="button" tabindex="0">
+          <div id="rMain">
+            <div class="gantry" id="rLamps" aria-hidden="true"><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i></div>
+            <div id="rText"></div>
+          </div>
+        </div>
+        <div class="hist" id="rHist"></div>
+      </section>
+
+      <section class="view" id="v-flash" role="tabpanel">
+        <div class="area" id="xArea"><i id="xFix"></i><div id="xHint" data-t="x.hint">Watch the dot.</div><div id="xWord"></div></div>
+        <div class="ctl">
+          <label class="lab" for="xSl" data-t="x.dur">On screen for</label>
+          <input type="range" id="xSl" min="1" max="20" step="1" value="8">
+          <span class="frv" id="xFrV"></span><span class="badge" id="xBadge"></span>
+        </div>
+        <div class="ctl">
+          <button class="btn pri" id="xGo" data-t="x.flash">Show a word</button>
+          <button class="btn" id="xCont">Streak run</button>
+          <button class="btn" id="xRe" data-t="x.restart">Clear score</button>
+        </div>
+        <div id="xQ"></div>
+        <div id="xOpts"></div>
+        <div class="gmsg" id="xMsg" aria-live="polite"></div>
+        <p class="note keys" data-t="x.key">Space shows the next word, 1–6 answers.</p>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('squint:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('squint:'+k,JSON.stringify(v))}catch(e){}}};
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const saved=(k,max)=>{const v=Math.floor(+store.get(k,0)); return v>0&&v<=max?v:0;}; // a stored best, or 0 if missing or nonsense
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- words ---------- */
+const I={
+en:{
+tagline:'Can your eyes tell the difference?',
+'tab.contrast':'Contrast','tab.colour':'Colour','tab.motion':'Motion','tab.reflex':'Reflex','tab.flash':'Flash',
+'scr.title':'This screen','scr.wide':'wide colour (P3)','scr.std':'standard colour','scr.drop':'dropping frames: {n} fps',
+fs:'Full screen',best:'Best',reset:'Reset',
+credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.',
+'sc.level':'best: level {n}','sc.ms':'best: {n} ms','sc.run':'best run: {n}',
+'c.title':'Faint digits','c.dark':'Shadows','c.bright':'Highlights','c.block':'White patch','c.halo':'Halo',
+'c.lv':'Level {n}/{m}','c.stepD':'{d}/255 above black','c.stepB':'{d}/255 below white','c.ok':'Passed',
+'c.label':'Digits you can see','c.ph':'e.g. 379, any order','c.check':'Check','c.next':'Next level','c.again':'Start over',
+'c.all':'All {n} found.','c.some':'Found {k} of {n}.','c.extra':'Not on screen: {x}','c.empty':'Type the digits you can see first.',
+'c.done':'Run complete: {ok} of {m} levels passed.',
+'c.noteD':'Digits a hair brighter than black are hiding in the field. Each level adds digits or dims them, and one of them likes a corner.',
+'c.noteB':'Digits a hair darker than white are hiding in the field. Each level adds digits or fades them, and one of them likes a corner.',
+'c.tip':'Dim the room and leave the screen at your usual brightness.',
+'c.blk':'White covers {p}% of the field',
+'c.blkNote':'Mini-LED and OLED panels often drive a small white patch harder than a full white screen. Watch whether the white dims as the patch grows.',
+'c.hDot':'Dot','c.hMove':'Orbit','c.hSub':'Subtitle','c.hStar':'Stars',
+'c.haloNote':'Look for a grey glow around the bright parts. Zoned backlights show it; panels that light every pixel stay clean.',
+'c.subText':'A white subtitle over a black scene. Is the black around it clean?',
+'k.title':'Odd one out','k.sub':'One disc sits just outside sRGB. Find it.',
+'k.lv':'Level {n}','k.ok':'Found','k.lives':'Tries left',
+'k.found':'Got it.','k.miss':'Not that one.','k.over':'Out of tries at level {n}.','k.bestL':'Best: level {b}','k.again':'Play again',
+'k.noP3Note':'This browser says the screen is not wide-colour, so the odd disc may be impossible to see.',
+'m.title':'Moving text','m.sub':'Follow one line with your eyes. Is it still sharp?',
+'m.speed':'Speed','m.s1':'Stroll','m.s2':'Scroll','m.s3':'Flick','m.s4':'Fling',
+'m.cmp':'Compare','m.c0':'Off','m.c2':'vs half rate','m.c4':'vs quarter rate',
+'m.pause':'Pause','m.resume':'Resume','m.lane':'{hz} Hz · {px} px a frame',
+'r.title':'Lights out','r.sub':'Five lights come on. React when they go out.',
+'r.idle':'Click to arm','r.idleSub':'Wait for all five lights, then hit it the moment they go out.','r.key':'Space works too',
+'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again',
+'r.done':'{n} starts done. Last five average {a} ms.','r.next':'Click for start {n}','r.avg':'Average','r.none':'Your times will line up here.',
+'x.title':'Blink and miss','x.sub':'A word shows for a few frames. Which one was it?',
+'x.hint':'Watch the dot.','x.dur':'On screen for','x.fr':'{ms} ms · {n} frames','x.fr1':'{ms} ms · 1 frame',
+'x.easy':'Easy','x.norm':'Steady','x.hard':'Hard','x.hell':'One blink',
+'x.flash':'Show a word','x.cont':'Streak run','x.stop':'End run','x.restart':'Clear score',
+'x.q':'Which word was it?','x.right':'Correct.','x.wrong':'It was “{a}”.','x.contEnd':'Run over at {n} in a row.',
+'x.ok':'Right','x.bad':'Wrong','x.streak':'Run','x.bestS':'Best run',
+'x.key':'Space shows the next word, 1–6 answers.',
+lines:['Pick a line and follow it up the screen. Can you read it?','Between two frames the text jumps. The faster the screen, the smaller the jump.','Your eyes glide smoothly, but every frame stands still while they move.','A still frame under a moving gaze smears into blur.','Ghost copies trailing the letters mean the panel is slow to change.','Raise the speed until the words stop being words.','Now compare against half rate and watch the slower lane fall apart first.','Scrolling a page, dragging a window, panning a map: same effect.','Alpha bravo charlie delta echo foxtrot golf hotel india juliett.','Kilo lima mike november oscar papa quebec romeo sierra tango.','Sphinx of black quartz, judge my vow.','Pack my box with five dozen liquor jugs.','3.14159 26535 89793 23846 26433 83279','The quick brown fox jumps over the lazy dog.','Small letters go first. Thin strokes vanish before thick ones.','Stare at one spot instead and the blur turns into a flicker.','Reading this comfortably at 60 Hz? Then 60 Hz is enough for you.','How vexingly quick daft zebras jump.','Bright vixens jump; dozy fowl quack.','Read the line numbers out loud as they pass.','0O 1lI 5S 8B rn m: lookalikes blur together first.','Still sharp? Try the next speed up.','Last line. Round we go again.']
+},
+zh:{
+tagline:'你的眼睛看得出差別嗎？',
+'tab.contrast':'明暗','tab.colour':'色彩','tab.motion':'動態','tab.reflex':'反應','tab.flash':'瞬視',
+'scr.title':'這台螢幕','scr.wide':'廣色域（P3）','scr.std':'標準色域','scr.drop':'掉幀中：{n} fps',
+fs:'全螢幕',best:'最佳',reset:'重來',
+credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
+'sc.level':'最佳：第 {n} 關','sc.ms':'最佳：{n} ms','sc.run':'最佳連對：{n}',
+'c.title':'隱形數字','c.dark':'暗處','c.bright':'亮處','c.block':'白色方塊','c.halo':'光暈',
+'c.lv':'第 {n}/{m} 關','c.stepD':'比黑亮 {d}/255','c.stepB':'比白暗 {d}/255','c.ok':'過關',
+'c.label':'你看到的數字','c.ph':'例：379，順序不拘','c.check':'對答案','c.next':'下一關','c.again':'從頭再來',
+'c.all':'{n} 個全找到了。','c.some':'找到 {k} 個，共 {n} 個。','c.extra':'畫面上沒有：{x}','c.empty':'先輸入你看到的數字。',
+'c.done':'全部跑完：{m} 關過了 {ok} 關。',
+'c.noteD':'畫面裡藏著只比黑色亮一點點的數字。越後面數字越多、越暗，還有一個喜歡躲在角落。',
+'c.noteB':'畫面裡藏著只比白色暗一點點的數字。越後面數字越多、越淡，還有一個喜歡躲在角落。',
+'c.tip':'把房間調暗，螢幕亮度維持平常的設定。',
+'c.blk':'白色占畫面 {p}%',
+'c.blkNote':'mini-LED 和 OLED 面板常把小面積的白推得比整片白更亮。看看方塊變大時，白色有沒有變暗。',
+'c.hDot':'亮點','c.hMove':'繞圈','c.hSub':'字幕','c.hStar':'星空',
+'c.haloNote':'注意亮處周圍有沒有一圈灰霧。分區背光的螢幕會出現，逐像素發光的面板不會。',
+'c.subText':'黑色場景上的一行白色字幕，周圍的黑夠乾淨嗎？',
+'k.title':'找不同','k.sub':'有一顆圓點的顏色剛好落在 sRGB 之外，把它找出來。',
+'k.lv':'第 {n} 關','k.ok':'找到','k.lives':'剩餘機會',
+'k.found':'找到了。','k.miss':'不是這顆。','k.over':'機會用完，停在第 {n} 關。','k.bestL':'最佳：第 {b} 關','k.again':'再玩一次',
+'k.noP3Note':'瀏覽器回報這台螢幕不是廣色域，那顆圓點可能根本看不出來。',
+'m.title':'移動文字','m.sub':'眼睛跟著一行字往上走，看看還清不清楚。',
+'m.speed':'速度','m.s1':'慢','m.s2':'中','m.s3':'快','m.s4':'飛快',
+'m.cmp':'對照','m.c0':'關','m.c2':'對比一半更新率','m.c4':'對比四分之一',
+'m.pause':'暫停','m.resume':'繼續','m.lane':'{hz} Hz · 每幀 {px} px',
+'r.title':'燈滅起跑','r.sub':'五盞紅燈依序亮起，全部熄滅的瞬間按下去。',
+'r.idle':'點一下準備','r.idleSub':'等五盞燈全亮，熄滅的那一刻馬上反應。','r.key':'也可以按空白鍵',
+'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位',
+'r.done':'完成 {n} 次起跑，近五次平均 {a} ms。','r.next':'點一下進行第 {n} 次','r.avg':'平均','r.none':'成績會排在這裡。',
+'x.title':'一閃即逝','x.sub':'一個詞只出現幾幀，你看到的是哪一個？',
+'x.hint':'盯著圓點。','x.dur':'顯示時間','x.fr':'{ms} ms · {n} 幀','x.fr1':'{ms} ms · 1 幀',
+'x.easy':'輕鬆','x.norm':'普通','x.hard':'困難','x.hell':'一眨眼',
+'x.flash':'出題','x.cont':'連對挑戰','x.stop':'結束挑戰','x.restart':'成績歸零',
+'x.q':'剛剛是哪一個？','x.right':'答對了。','x.wrong':'答案是「{a}」。','x.contEnd':'挑戰結束，連對 {n} 題。',
+'x.ok':'答對','x.bad':'答錯','x.streak':'連對','x.bestS':'最佳連對',
+'x.key':'空白鍵出下一題，數字鍵 1–6 作答。',
+lines:['挑一行字，讓視線跟著它往上移動，還讀得出來嗎？','兩幀之間文字會跳一小段，更新率越高，跳得越短。','眼睛是連續移動的，螢幕上的每一幀卻是靜止的。','靜止的畫面碰上移動的視線，筆畫就糊開了。','字後面拖著淡淡的影子，代表面板的反應跟不上。','把速度往上加，找出從哪一段開始讀不下去。','打開「對照」，看看更新率減半的那一欄是不是先糊掉。','捲網頁、拖視窗、滑地圖，都是同一回事。','甲乙丙丁戊己庚辛壬癸，一個字一個字念出來。','子丑寅卯辰巳午未申酉戌亥，還跟得上嗎？','天地玄黃，宇宙洪荒，日月盈昃，辰宿列張。','寒來暑往，秋收冬藏，閏餘成歲，律呂調陽。','3.14159 26535 89793 23846 26433 83279','The quick brown fox jumps over the lazy dog.','筆畫細的字會先消失，像「鬱」「龜」「釁」這種反而糊成一團。','改成盯著同一個位置不動，模糊會變成閃爍。','在 60 Hz 下也讀得很輕鬆？那 60 Hz 對你就夠用了。','己已巳、戊戌戍、日曰、未末：長得像的字最先分不出來。','把每一行開頭的編號念出來。','速度越快，兩幀之間跳過的距離就越大。','讀到這裡還很清楚的話，試試更快一級。','人山人海、車水馬龍、川流不息、絡繹不絕。','最後一行，繞回開頭再來一圈。']
+}};
+const BANK={
+en:[['LIGHT','NIGHT','SIGHT','FIGHT','TIGHT','RIGHT'],['FLIGHT','FRIGHT','BRIGHT','BLIGHT','SLIGHT','PLIGHT'],['STAGE','STATE','SKATE','SLATE','PLATE','PLANE'],['FRAME','FLAME','BLAME','SHAME','SHAPE','SHADE'],['PIXEL','PANEL','PEDAL','PETAL','PIXIE','LABEL'],['SCREEN','SCREAM','STREAM','STRAIN','SPRAIN','SPREAD'],['MOTION','NOTION','POTION','LOTION','MOTIVE','NATION'],['BLACK','BLOCK','BLANK','BLINK','BRICK','BLEAK'],['GREEN','GREET','GREAT','GRADE','GRAPE','GRACE'],['CLEAR','CLEAN','CLEAT','CLOAK','CLOCK','CLICK'],['SWIFT','SHIFT','SHIRT','SKIRT','SPLIT','STRIP'],['FOCUS','LOCUS','FOCAL','LOCAL','VOCAL','FOLKS'],['BLUSH','BRUSH','FLUSH','PLUSH','BLUFF','FLUFF'],['QUICK','QUACK','QUIRK','QUILT','QUIET','QUITE'],['REACT','ENACT','EXACT','REACH','TEACH','PEACH'],['SHARP','SHARK','SHARE','SPARE','SPARK','STARK']],
+zh:[['一步登天','一鳴驚人','一飛沖天','一鼓作氣','一舉成名','一馬當先'],['大吃一驚','大功告成','大顯身手','大失所望','大刀闊斧','大開眼界'],['天搖地動','天崩地裂','天翻地覆','天造地設','天長地久','天經地義'],['心如止水','心猿意馬','心曠神怡','心花怒放','心滿意足','心平氣和'],['千山萬水','千言萬語','千變萬化','千軍萬馬','千真萬確','千辛萬苦'],['七上八下','七嘴八舌','七零八落','七手八腳','七拼八湊','七折八扣'],['不可思議','不知所措','不屈不撓','不勞而獲','不約而同','不可一世'],['自言自語','自強不息','自相矛盾','自由自在','自作聰明','自食其力'],['無中生有','無所事事','無微不至','無可奈何','無憂無慮','無影無蹤'],['人山人海','人來人往','人定勝天','人心惶惶','人仰馬翻','人聲鼎沸'],['風和日麗','風平浪靜','風雨無阻','風塵僕僕','風馳電掣','風花雪月'],['花言巧語','花好月圓','花團錦簇','花枝招展','花容月貌','花天酒地'],['五光十色','五顏六色','五花八門','五體投地','五湖四海','五穀豐登'],['三心二意','三言兩語','三長兩短','三五成群','三思而行','三頭六臂'],['半途而廢','半信半疑','半推半就','半斤八兩','半夜三更','半生不熟'],['東張西望','東奔西走','東拼西湊','東倒西歪','東躲西藏','東鱗西爪'],['一模一樣','一心一意','一草一木','一朝一夕','一言一行','一五一十'],['有口無心','有條不紊','有聲有色','有目共睹','有備無患','有始有終'],['水落石出','水到渠成','水深火熱','水洩不通','水乳交融','水漲船高'],['目不轉睛','目瞪口呆','目中無人','目不暇給','目不識丁','目光如豆'],['十全十美','十拿九穩','十萬火急','十年寒窗','十惡不赦','十指連心'],['百發百中','百依百順','百折不撓','百感交集','百花齊放','百家爭鳴']]
+};
+let lang=store.get('lang','en'); if(!I[lang]) lang='en';
+const tr=(k,v)=>{let s=I[lang][k]??I.en[k]??k; if(v) for(const a in v) s=s.split('{'+a+'}').join(v[a]); return s;};
+const segHTML=(items,attr,cur)=>items.map(([v,k])=>`<button data-${attr}="${v}" aria-pressed="${cur===v}">${esc(tr(k))}</button>`).join('');
+
+/* ---------- frame clock + this-screen readout ---------- */
+const S={tab:'contrast'};
+const stamps=[], deltas=[], hooks=[]; let prevTs=0, hz=60, hzKnown=false, frameNo=0;
+function frame(ts){
+  if(prevTs){const d=ts-prevTs; if(d>2&&d<100){deltas.push(d); if(deltas.length>90) deltas.shift();}}
+  prevTs=ts; frameNo++; stamps.push(ts); while(stamps.length&&ts-stamps[0]>1000) stamps.shift();
+  for(const h of hooks) h(ts);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function measure(){
+  if(deltas.length>10){const s=[...deltas].sort((a,b)=>a-b); hz=1000/s[s.length>>1]; hzKnown=true;}
+  // frames actually delivered over the last second; only judged once a full second has been seen
+  const span=stamps.length>1?stamps[stamps.length-1]-stamps[0]:0, fps=span>0?(stamps.length-1)*1000/span:0, drop=hzKnown&&span>=900&&fps<hz*.88;
+  $('#hzV').textContent=hzKnown?Math.round(hz)+' Hz':'-- Hz';
+  const w=$('#hzW'); w.hidden=!drop; if(drop) w.textContent=tr('scr.drop',{n:Math.round(fps)});
+}
+
+/* ---------- 1 contrast: faint digits ---------- */
+const LV=[[6,3,.24],[5,3,.22],[4,4,.2],[3,4,.19],[2.5,4,.18],[2,5,.17],[1.5,5,.16],[1,5,.15],[.75,6,.14],[.5,6,.13]]; // [step in 8-bit code values, digits, size]
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const mk=best=>({lv:0,ok:0,best,digits:[],seed:1,st:'play',ans:'',mine:'',right:false,done:false,msg:'',draft:''});
+const C={sub:'dark',block:5,halo:'dot',dark:mk(saved('best_dark',10)),bright:mk(saved('best_bright',10))};
+const isPlay=()=>C.sub==='dark'||C.sub==='bright';
+function newDigits(s){s.digits=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,LV[s.lv][1]); s.seed=1+rnd(2147483645); s.st='play'; s.msg=''; s.mine='';}
+// Where the digits sit is derived from the level's seed and the field's current size,
+// so a resize or a rotated phone lays the same digits out again instead of clipping them.
+function layout(s,W,H){
+  let sd=s.seed; const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  const n=LV[s.lv][1], fs=LV[s.lv][2]*Math.min(W,H), mx=Math.min(.45,fs*.5/W), my=Math.min(.45,fs*.62/H);
+  const cols=Math.max(1,Math.ceil(Math.sqrt(n*W/H))), rows=Math.ceil(n/cols), cells=[...Array(cols*rows).keys()];
+  for(let i=cells.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [cells[i],cells[j]]=[cells[j],cells[i]];}
+  const pos=cells.slice(0,n).map(c=>{ // one digit per cell, kept a full half-digit away from the cell edge so neighbours never touch
+    const cx=c%cols, cy=Math.floor(c/cols), x0=cx/cols+mx, x1=(cx+1)/cols-mx, y0=cy/rows+my, y1=(cy+1)/rows-my, u=r(), v=r();
+    return {x:x1>x0?x0+u*(x1-x0):(cx+.5)/cols, y:y1>y0?y0+v*(y1-y0):(cy+.5)/rows};
+  });
+  if(s.lv>=2){ // from level 3 one digit hugs a corner, unless that would crowd a neighbour
+    const q={x:r()<.5?mx+r()*.03:1-mx-r()*.03, y:r()<.5?my+r()*.03:1-my-r()*.03};
+    let bi=0, bd=1e9; pos.forEach((p,i)=>{const d=Math.hypot((p.x-q.x)*W,(p.y-q.y)*H); if(d<bd){bd=d; bi=i;}});
+    if(pos.every((p,i)=>i===bi||Math.abs(p.x-q.x)*W>=fs*.9||Math.abs(p.y-q.y)*H>=fs*1.2)) pos[bi]=q;
+  }
+  return {pos,fs};
+}
+function drawDigits(){
+  const a=$('#cArea'), cv=$('#cCv'), W=a.clientWidth, H=a.clientHeight; if(!W||!H) return;
+  const dpr=window.devicePixelRatio||1, cw=Math.round(W*dpr), ch=Math.round(H*dpr);
+  cv.style.width=W+'px'; cv.style.height=H+'px'; if(cv.width!==cw||cv.height!==ch){cv.width=cw; cv.height=ch;}
+  const dark=C.sub==='dark', s=C[C.sub], base=dark?0:255, sign=dark?1:-1;
+  const ctx=cv.getContext('2d',{willReadFrequently:true}); ctx.fillStyle=dark?'#000':'#fff'; ctx.fillRect(0,0,cw,ch);
+  if(s.done) return;
+  const L=layout(s,W,H), d=LV[s.lv][0], fs=Math.round(L.fs*dpr), bw=Math.ceil(fs*.85), bh=Math.ceil(fs*1.15), fl=Math.floor(d), fr=d-fl;
+  const m=document.createElement('canvas'); m.width=bw; m.height=bh; const mc=m.getContext('2d',{willReadFrequently:true});
+  mc.font=`700 ${fs}px -apple-system,"Helvetica Neue",Arial,sans-serif`; mc.textAlign='center'; mc.textBaseline='middle'; mc.fillStyle='#fff';
+  s.digits.forEach((dg,i)=>{
+    mc.clearRect(0,0,bw,bh); mc.fillText(String(dg),bw/2,bh/2+fs*.04);
+    const al=mc.getImageData(0,0,bw,bh).data, x0=Math.round(L.pos[i].x*cw-bw/2), y0=Math.round(L.pos[i].y*ch-bh/2);
+    const img=ctx.getImageData(x0,y0,bw,bh), p=img.data;
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){
+      const k=(y*bw+x)*4; if(al[k+3]<128) continue;
+      // fractional steps (0.5, 0.75 ...) are dithered between two neighbouring code values
+      const v=base+sign*(fl+(BAYER[((y0+y)&3)*4+((x0+x)&3)]<fr?1:0)); p[k]=p[k+1]=p[k+2]=v; p[k+3]=255;
+    }
+    ctx.putImageData(img,x0,y0);
+  });
+}
+function drawMarks(){
+  const s=C[C.sub], box=$('#cMarks'), a=$('#cArea'), W=a.clientWidth, H=a.clientHeight;
+  if(!isPlay()||s.done||s.st!=='shown'||!W||!H){box.innerHTML=''; return;}
+  const L=layout(s,W,H);
+  box.innerHTML=L.pos.map((p,i)=>`<div class="mk${s.mine.includes(s.digits[i])?'':' miss'}${p.x>.8?' l':''}" style="left:${(p.x*100).toFixed(3)}%;top:${(p.y*100).toFixed(3)}%;width:${Math.round(L.fs*.85)}px;height:${Math.round(L.fs*1.1)}px"><span>${s.digits[i]}</span></div>`).join('');
+}
+function cUI(){
+  const s=C[C.sub], veil=$('#cVeil'), res=$('#cRes');
+  $('#cNext').textContent=tr(s.done?'c.again':'c.next'); $('#cCheck').disabled=s.done||s.st!=='play';
+  if(s.done){veil.className='veil done'; veil.textContent=tr('c.done',{m:LV.length,ok:s.ok}); res.innerHTML='';}
+  else {
+    veil.className='veil';
+    if(s.st==='shown'){
+      const n=s.digits.length, hit=s.digits.filter(d=>s.mine.includes(d)).length, extra=[...s.mine].filter(ch=>!s.digits.includes(+ch));
+      res.innerHTML=`<span class="${s.right?'ok':'bad'}">${esc(s.right?tr('c.all',{n}):tr('c.some',{k:hit,n}))}</span>`
+        +[...s.digits].sort().map(d=>`<span class="dg ${s.mine.includes(d)?'ok':'bad'}">${d}</span>`).join('')
+        +(extra.length?`<span class="xt">${esc(tr('c.extra',{x:extra.join(' ')}))}</span>`:'');
+    } else res.textContent=s.msg?tr(s.msg):'';
+  }
+  drawMarks();
+}
+function drawBlock(){
+  const a=$('#cArea'), el=$('#cBlock'), f=Math.sqrt(C.block/100);
+  el.style.width=Math.round(a.clientWidth*f)+'px'; el.style.height=Math.round(a.clientHeight*f)+'px';
+  $$('#cBlk [data-size]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.size===C.block)));
+  $('#cBlkLab').textContent=tr('c.blk',{p:C.block});
+}
+function drawHalo(){
+  const h=$('#cHalo'), a=$('#cArea'), W=a.clientWidth, H=a.clientHeight;
+  $$('#cHl [data-halo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.halo===C.halo)));
+  if(C.halo==='dot') h.innerHTML=`<i class="hd" style="width:16px;height:16px;left:${Math.round(W/2-8)}px;top:${Math.round(H/2-8)}px"></i>`;
+  else if(C.halo==='move') h.innerHTML='<i class="hd" id="hMove" style="width:22px;height:22px;left:0;top:0"></i>';
+  else if(C.halo==='sub') h.innerHTML=`<div class="hs">${esc(tr('c.subText'))}</div>`;
+  else {let sd=7; const r=()=>(sd=sd*16807%2147483647)/2147483647; h.innerHTML=Array.from({length:70},()=>{const z=(1+r()*3.5).toFixed(1); return `<i class="hd" style="width:${z}px;height:${z}px;left:${(r()*100).toFixed(2)}%;top:${(r()*100).toFixed(2)}%"></i>`;}).join('');}
+}
+hooks.push(ts=>{
+  if(S.tab!=='contrast'||C.sub!=='halo'||C.halo!=='move') return;
+  const el=$('#hMove'); if(!el) return; const a=$('#cArea'), W=a.clientWidth, H=a.clientHeight, r=Math.min(W,H)*.34, g=ts/4000*Math.PI*2;
+  el.style.transform=`translate(${(W/2+Math.cos(g)*r-11).toFixed(1)}px,${(H/2+Math.sin(g)*r-11).toFixed(1)}px)`;
+});
+function cRender(){
+  const sub=C.sub, play=isPlay();
+  $('#cPlay').hidden=!play; $('#cRes').hidden=!play; $('#cBlk').hidden=sub!=='block'; $('#cHl').hidden=sub!=='halo';
+  $('#cArea').classList.toggle('white',sub==='bright');
+  $('#cCv').style.display=play?'block':'none'; $('#cBlock').style.display=sub==='block'?'block':'none'; $('#cHalo').style.display=sub==='halo'?'block':'none';
+  if(play){const inp=$('#cIn'), want=C[sub].draft||''; if(inp.value!==want) inp.value=want; drawDigits(); cUI();}
+  else {$('#cVeil').className='veil'; $('#cMarks').innerHTML='';}
+  if(sub==='block') drawBlock();
+  if(sub==='halo') drawHalo();
+  $('#cNote').textContent=sub==='dark'?tr('c.noteD')+' '+tr('c.tip'):sub==='bright'?tr('c.noteB')+' '+tr('c.tip'):sub==='block'?tr('c.blkNote'):tr('c.haloNote');
+  renderStatus();
+}
+function cCheck(){
+  const s=C[C.sub]; if(!isPlay()||s.done||s.st!=='play') return;
+  const mine=[...new Set($('#cIn').value.normalize('NFKC').replace(/[^0-9]/g,'').split(''))].sort().join('');
+  if(!mine){s.msg='c.empty'; cUI(); $('#cIn').focus(); return;}
+  s.ans=[...s.digits].sort().join(''); s.mine=mine; s.right=mine===s.ans; s.st='shown';
+  if(s.right){s.ok++; if(s.lv+1>s.best){s.best=s.lv+1; store.set('best_'+C.sub,s.best);}}
+  cUI(); renderStatus(); renderScores();
+}
+function cNext(){
+  const s=C[C.sub]; if(!isPlay()) return;
+  if(s.done){Object.assign(s,mk(s.best)); newDigits(s);}
+  else if(s.lv>=LV.length-1) s.done=true;
+  else {s.lv++; newDigits(s);}
+  s.draft=''; cRender(); if(!s.done) $('#cIn').focus({preventScroll:true});
+}
+$('#cCheck').addEventListener('click',cCheck);
+$('#cNext').addEventListener('click',cNext);
+$('#cIn').addEventListener('input',e=>{if(isPlay()) C[C.sub].draft=e.target.value;});
+$('#cIn').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing) return; e.preventDefault(); const s=C[C.sub]; if(!s.done&&s.st==='play') cCheck(); else cNext();});
+$('#cBlk').addEventListener('click',e=>{const b=e.target.closest('[data-size]'); if(b){C.block=+b.dataset.size; drawBlock();}});
+$('#cHl').addEventListener('click',e=>{const b=e.target.closest('[data-halo]'); if(b){C.halo=b.dataset.halo; drawHalo();}});
+
+/* ---------- 2 colour: one disc outside sRGB ---------- */
+// c = an 8-bit sRGB colour on the gamut edge; e = a linear-light point outside sRGB that an sRGB screen clips back to exactly c.
+const HUES=[
+{k:'green',en:'green',zh:'綠',c:[0,230,60],e:[-0.169957,0.791298,0.045186],max:.0533},
+{k:'red',en:'red',zh:'紅',c:[255,30,0],e:[1.211994,0.012983,-0.023555],max:.0472},
+{k:'orange',en:'orange',zh:'橘',c:[255,128,0],e:[1.168419,0.215861,-0.038866],max:.0365},
+{k:'yellow',en:'yellow',zh:'黃',c:[255,220,0],e:[1,0.715694,-0.075289],max:.0307},
+{k:'magenta',en:'magenta',zh:'洋紅',c:[255,0,230],e:[1.22304,-0.04182,0.791298],max:.0471},
+{k:'pink',en:'pink',zh:'桃紅',c:[255,0,128],e:[1.22304,-0.04182,0.215861],max:.0471},
+{k:'teal',en:'teal',zh:'青',c:[0,230,200],e:[-0.169957,0.791298,0.57758],max:.0502},
+{k:'lime',en:'lime',zh:'萊姆綠',c:[160,255,0],e:[0.351533,1.021854,-0.087415],max:.0359},
+{k:'azure',en:'azure',zh:'天藍',c:[0,140,255],e:[-0.056327,0.262251,1.077991],max:.0307}];
+const S2P=[[0.822462,0.177538,0],[0.0331942,0.9668058,0],[0.0170826,0.0723974,0.9105199]];
+const lin=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+const enc=c=>c<=0.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-0.055;
+function oklab(r,g,b){
+  const l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b), m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b), s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  return [0.2104542553*l+0.7936177850*m-0.0040720468*s, 1.9779984951*l-2.4285922050*m+0.4505937099*s, 0.0259040371*l+0.7827717662*m-0.8086757660*s];
+}
+const hLin=h=>h.c.map(v=>lin(v/255));
+const hAt=(h,k)=>hLin(h).map((c,i)=>c+k*(h.e[i]-c));
+function dE(h,k){const a=oklab(...hLin(h)), b=oklab(...hAt(h,k)); return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
+function solveK(h,target){let lo=0,hi=1; for(let i=0;i<32;i++){const mid=(lo+hi)/2; if(dE(h,mid)<target) lo=mid; else hi=mid;} return (lo+hi)/2;}
+const p3vals=(h,k)=>{const E=hAt(h,k); return S2P.map(r=>enc(Math.min(1,Math.max(0,r[0]*E[0]+r[1]*E[1]+r[2]*E[2]))));};
+const p3css=(h,k)=>'color(display-p3 '+p3vals(h,k).map(v=>v.toFixed(6)).join(' ')+')';
+function seenK(h,k){ // deep levels: never let the odd disc round to the very same 8-bit value as the others
+  const b=p3vals(h,0), gap=q=>Math.max(...p3vals(h,q).map((v,i)=>Math.abs(v-b[i])))*255;
+  while(k<1&&gap(k)<2) k=Math.min(1,k*1.2+.002);
+  return k;
+}
+const p3Media=matchMedia('(color-gamut: p3)');
+const wide=()=>p3Media.matches&&!!(window.CSS&&CSS.supports&&CSS.supports('color','color(display-p3 1 0 0)'));
+const G={lv:1,ok:0,streak:0,lives:3,best:saved('best_g',999),k:3,odd:0,hue:null,kk:1,miss:0,over:false,last:'',busy:false,tm:0};
+const gDim=lv=>lv<=1?3:lv<=3?4:lv<=7?5:lv<=8?6:lv<=10?7:8;
+const gTarget=lv=>.045*Math.pow(.84,lv-1);
+function gFit(){const a=$('#kArea'), w=a.clientWidth, h=a.clientHeight; if(!w||!h) return; $('#kGrid').style.setProperty('--gs',Math.max(120,Math.min(w,h)-28)+'px');}
+function gMsg(text,cls,again){const m=$('#kMsg'); m.className='gmsg '+(cls||''); m.innerHTML=`<span>${esc(text)}</span>`+(again?`<button class="btn pri" id="kAgain">${esc(tr('k.again'))}</button>`:'');}
+function gRefresh(){
+  if(G.over) gMsg(tr('k.over',{n:G.lv})+' '+tr('k.bestL',{b:G.best||0}),'bad',true);
+  else if(G.busy) gMsg(tr('k.found'),'ok');
+  else if(G.miss) gMsg(tr('k.miss'),'bad');
+  else gMsg(wide()?'':tr('k.noP3Note'));
+}
+function gamutBadge(){$('#gamV').textContent=tr(wide()?'scr.wide':'scr.std');}
+p3Media.addEventListener?.('change',()=>{gamutBadge(); if(!G.over&&!G.busy&&!G.miss) gRefresh();});
+function gNew(){
+  clearTimeout(G.tm); G.k=gDim(G.lv); const tg=gTarget(G.lv);
+  let pool=HUES.filter(h=>h.max>=tg*.97&&h.k!==G.last); if(!pool.length) pool=HUES.slice();
+  const h=pool[rnd(pool.length)]; G.hue=h; G.last=h.k; G.kk=seenK(h,tg>=h.max?1:solveK(h,tg));
+  G.odd=rnd(G.k*G.k); G.miss=0; G.lives=3; G.over=false; G.busy=false;
+  const grid=$('#kGrid'), n=G.k*G.k; grid.style.gridTemplateColumns=`repeat(${G.k},minmax(0,1fr))`;
+  let html=''; for(let i=0;i<n;i++) html+=`<button class="tile" data-n="${i}" aria-label="${i+1}"></button>`;
+  grid.innerHTML=html; const base=`rgb(${h.c.join(' ')})`, odd=p3css(h,G.kk);
+  [...grid.children].forEach((b,i)=>{b.style.background=base; if(i===G.odd) b.style.background=odd;});
+  gFit(); gRefresh(); renderStatus();
+}
+function gRestart(){G.lv=1; G.ok=0; G.streak=0; gNew();}
+$('#kGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.tile'); if(!b||G.over||G.busy||b.classList.contains('x')) return;
+  if(+b.dataset.n===G.odd){
+    G.ok++; G.streak=G.miss?0:G.streak+1; if(G.lv>G.best){G.best=G.lv; store.set('best_g',G.best);}
+    b.classList.add('ans'); G.busy=true;
+    G.tm=setTimeout(()=>{G.lv++; gNew();},450);
+  } else {
+    b.classList.add('x'); G.miss++; G.lives--; G.streak=0;
+    if(G.lives<=0){G.over=true; $('#kGrid').children[G.odd].classList.add('ans');}
+  }
+  gRefresh(); renderStatus(); renderScores();
+});
+$('#kMsg').addEventListener('click',e=>{if(e.target.id==='kAgain') gRestart();});
+
+/* ---------- 3 motion: scrolling lanes ---------- */
+// Lane A redraws every frame. Lane B redraws on every 2nd or 4th frame, which is what a screen with half or a quarter of the refresh rate would show.
+const SM={speed:480,div:0,paused:false,y:0,last:null,hA:1,hB:1};
+const SPEEDS=[[240,'m.s1'],[480,'m.s2'],[960,'m.s3'],[1600,'m.s4']], DIVS=[[0,'m.c0'],[2,'m.c2'],[4,'m.c4']];
+function smFill(){ // enough copies of the text that a lane never runs dry, however tall the screen is
+  const A=$('#mTrA'), B=$('#mTrB'), LH=$('#mA .lwin').clientHeight; if(!A.firstElementChild||!LH) return;
+  const h=A.firstElementChild.offsetHeight||1, need=Math.max(2,Math.ceil(LH/h)+1);
+  for(const t of [A,B]){
+    while(t.children.length<need){const c=t.firstElementChild.cloneNode(true); c.setAttribute('aria-hidden','true'); t.appendChild(c);}
+    while(t.children.length>need) t.lastElementChild.remove();
+  }
+  SM.hA=h; SM.hB=B.firstElementChild.offsetHeight||h;
+}
+function smInfo(){
+  const tag=n=>tr('m.lane',{hz:Math.round(hz/n),px:(SM.speed*n/hz).toFixed(1)});
+  $('#mTagA').textContent=hzKnown?tag(1):''; $('#mTagB').textContent=hzKnown&&SM.div?tag(SM.div):'';
+}
+function smCtl(){
+  $('#mSpeed').innerHTML=segHTML(SPEEDS,'speed',SM.speed); $('#mDiv').innerHTML=segHTML(DIVS,'div',SM.div);
+  $('#mPause').textContent=tr(SM.paused?'m.resume':'m.pause');
+  $('#mArea').classList.toggle('two',!!SM.div); $('#mB').hidden=!SM.div;
+  smFill(); smInfo();
+}
+function smBuild(){
+  const one=`<div class="cp">${I[lang].lines.map((l,i)=>`<div class="sl"><i>${String(i+1).padStart(2,'0')}</i>${esc(l)}</div>`).join('')}</div>`;
+  $('#mTrA').innerHTML=one; $('#mTrB').innerHTML=one; smCtl();
+}
+const smPut=(el,h)=>{const dpr=window.devicePixelRatio||1; el.style.transform=`translate3d(0,${(-Math.round((SM.y%h)*dpr)/dpr).toFixed(2)}px,0)`;};
+hooks.push(ts=>{
+  if(S.tab!=='motion') return;
+  const dt=SM.last===null?0:Math.min(100,ts-SM.last); SM.last=ts;
+  if(SM.paused) return;
+  SM.y+=SM.speed*dt/1000;
+  smPut($('#mTrA'),SM.hA);
+  if(SM.div&&frameNo%SM.div===0) smPut($('#mTrB'),SM.hB);
+});
+$('#mSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]'); if(b){SM.speed=+b.dataset.speed; smCtl();}});
+$('#mDiv').addEventListener('click',e=>{const b=e.target.closest('[data-div]'); if(b){SM.div=+b.dataset.div; smCtl();}});
+$('#mPause').addEventListener('click',()=>{SM.paused=!SM.paused; SM.last=null; smCtl();});
+
+/* ---------- 4 reflex: five lights, then lights out ---------- */
+const FALSE_START=100; // nobody reacts to light in under 100 ms: anything faster was a guess
+const SLOW=1500; // slower than this is not a reaction worth keeping as a record
+const R={st:'idle',res:[],lit:0,tm:0,raf:0,goAt:0,best:saved('best_r',SLOW)};
+function rLamps(){$$('#rLamps .lamp').forEach((el,i)=>el.classList.toggle('on',i<R.lit));}
+function rHist(){
+  const h=$('#rHist'), n=R.res.length;
+  if(!n){h.innerHTML=`<span class="lab">${esc(tr('r.none'))}</span>`; return;}
+  const best=Math.min(...R.res), avg=Math.round(R.res.reduce((a,b)=>a+b,0)/n), from=Math.max(0,n-6);
+  h.innerHTML=R.res.slice(from).map((v,i)=>`<span class="rc${v===best?' best':''}"><i>#${from+i+1}</i>${v}</span>`).join('')
+    +`<span class="ra">${esc(tr('r.avg'))} <b>${avg} ms</b></span><span class="ra">${esc(tr('best'))} <b>${best} ms</b></span>`;
+}
+function rRender(){
+  $('#rArea').className='area '+R.st; const m=$('#rText'), n=R.res.length;
+  if(R.st==='idle') m.innerHTML=`<div class="rbig">${tr('r.idle')}</div><div class="rsub">${tr('r.idleSub')}</div><div class="rkey keys">${tr('r.key')}</div>`;
+  else if(R.st==='wait') m.innerHTML=`<div class="rbig dim">${tr('r.wait')}</div>`;
+  else if(R.st==='go') m.innerHTML=`<div class="rbig">${tr('r.go')}</div>`;
+  else if(R.st==='early') m.innerHTML=`<div class="rbig bad">${tr('r.early')}</div><div class="rsub">${tr('r.earlySub')}</div>`;
+  else {
+    const last5=R.res.slice(-5), a=Math.round(last5.reduce((x,y)=>x+y,0)/last5.length);
+    m.innerHTML=`<div class="rnum">${R.res[n-1]}<small>ms</small></div><div class="rsub">${n%5===0?tr('r.done',{n,a}):tr('r.next',{n:n+1})}</div><div class="rkey keys">${tr('r.key')}</div>`;
+  }
+  rLamps(); rHist();
+}
+function rCancelCue(){clearTimeout(R.tm); cancelAnimationFrame(R.raf);}
+function rHit(ts){
+  if(R.st==='wait'||(R.st==='go'&&ts-R.goAt<FALSE_START)){rCancelCue(); R.st='early'; R.lit=0; rRender(); return;}
+  if(R.st==='go'){
+    const v=Math.round(ts-R.goAt); R.res.push(v); if(v<=SLOW&&(!R.best||v<R.best)){R.best=v; store.set('best_r',v);}
+    R.st='res'; rRender(); renderScores(); return;
+  }
+  // arm: the lights come on one by one, hold for a random beat, then all go out on one frame
+  R.st='wait'; R.lit=0; rRender();
+  const step=()=>{
+    R.lit++; rLamps();
+    if(R.lit<5) R.tm=setTimeout(step,380);
+    else R.tm=setTimeout(()=>{
+      R.raf=requestAnimationFrame(()=>{
+        if(R.st!=='wait') return;
+        R.st='go'; R.lit=0; R.goAt=performance.now(); rRender(); // timed from the frame that turns the lights off, so the screen's own delay counts
+      });
+    },700+Math.random()*2300);
+  };
+  R.tm=setTimeout(step,380);
+}
+function rStopRound(){if(R.st==='wait'||R.st==='go'){rCancelCue(); R.st='idle'; R.lit=0; rRender();}}
+function rReset(){rCancelCue(); R.res=[]; R.st='idle'; R.lit=0; rRender();}
+$('#rArea').addEventListener('pointerdown',e=>{
+  if(e.button!==0) return;
+  e.preventDefault(); e.currentTarget.focus({preventScroll:true}); rHit(e.timeStamp);
+});
+$('#rArea').addEventListener('click',e=>{if(e.detail===0) rHit(e.timeStamp);}); // assistive-technology activation
+
+/* ---------- 5 flash: a word for a few frames ---------- */
+const TX={fr:8,st:'idle',ans:'',opts:[],pick:-1,ok:0,bad:0,cont:false,streak:0,best:saved('best_x',99999),tm:0,raf:0,gi:-1};
+const txLevel=ms=>ms>=120?['x.easy','']:ms>=60?['x.norm','']:ms>=30?['x.hard',' hot']:['x.hell',' hot'];
+function txFrLabel(){
+  const n=TX.fr, ms=n*1000/hz, [k,c]=txLevel(ms);
+  $('#xFrV').textContent=tr(n===1?'x.fr1':'x.fr',{n,ms:ms<20?ms.toFixed(1):Math.round(ms)});
+  const b=$('#xBadge'); b.className='badge'+c; b.textContent=tr(k);
+}
+function txCtl(){const c=$('#xCont'); c.textContent=tr(TX.cont?'x.stop':'x.cont'); c.classList.toggle('stop',TX.cont); $('#xSl').value=TX.fr; txFrLabel();}
+function txMsg(s,c){const m=$('#xMsg'); m.className='gmsg '+(c||''); m.textContent=s;}
+function txOpts(){
+  const box=$('#xOpts');
+  if(TX.st==='answer'||TX.st==='result'){
+    $('#xQ').textContent=tr('x.q');
+    box.innerHTML=TX.opts.map((o,i)=>{let c='opt'; if(TX.st==='result'){if(o===TX.ans) c+=' good'; else if(i===TX.pick) c+=' badc';} return `<button class="${c}" data-o="${i}"><kbd>${i+1}</kbd>${esc(o)}</button>`;}).join('');
+  } else {$('#xQ').textContent=''; box.innerHTML='';}
+}
+function txIdle(){
+  clearTimeout(TX.tm); cancelAnimationFrame(TX.raf);
+  TX.st='idle'; $('#xWord').style.visibility='hidden'; $('#xFix').hidden=false; $('#xHint').hidden=false; txOpts();
+}
+function txFlash(){
+  if(TX.st==='ready'||TX.st==='flash') return; clearTimeout(TX.tm);
+  const bank=BANK[lang]; let gi=rnd(bank.length); if(bank.length>1&&gi===TX.gi) gi=(gi+1+rnd(bank.length-1))%bank.length;
+  TX.gi=gi; const g=bank[gi]; TX.ans=g[rnd(g.length)]; TX.opts=shuffle(g.slice()); TX.pick=-1; TX.st='ready';
+  const fl=$('#xWord'); fl.textContent=TX.ans; fl.style.visibility='hidden';
+  $('#xHint').hidden=true; $('#xFix').hidden=false; txOpts(); txMsg('');
+  const N=TX.fr;
+  TX.tm=setTimeout(()=>{
+    let n=0;
+    const step=()=>{ // visible for exactly N frames of this screen
+      if(TX.st!=='ready'&&TX.st!=='flash') return;
+      if(n===0){TX.st='flash'; $('#xFix').hidden=true; fl.style.visibility='visible';}
+      else if(n>=N){fl.style.visibility='hidden'; $('#xFix').hidden=false; TX.st='answer'; txOpts(); return;}
+      n++; TX.raf=requestAnimationFrame(step);
+    };
+    TX.raf=requestAnimationFrame(step);
+  },600);
+}
+function txAnswer(i){
+  if(TX.st!=='answer'||i<0||i>=TX.opts.length) return;
+  TX.pick=i; TX.st='result'; const right=TX.opts[i]===TX.ans;
+  if(right){
+    TX.ok++; if(TX.cont){TX.streak++; if(TX.streak>TX.best){TX.best=TX.streak; store.set('best_x',TX.best);}}
+    txMsg(tr('x.right')+(TX.cont?` ${tr('x.streak')} ${TX.streak}`:''),'ok');
+    if(TX.cont) TX.tm=setTimeout(txFlash,800);
+  } else {
+    TX.bad++; let m=tr('x.wrong',{a:TX.ans});
+    if(TX.cont){m+=' '+tr('x.contEnd',{n:TX.streak}); TX.cont=false; TX.streak=0; txCtl();}
+    txMsg(m,'bad');
+  }
+  $('#xHint').hidden=false; txOpts(); renderStatus(); renderScores();
+}
+$('#xSl').addEventListener('input',e=>{TX.fr=+e.target.value; txFrLabel();});
+$('#xGo').addEventListener('click',txFlash);
+$('#xCont').addEventListener('click',()=>{
+  TX.cont=!TX.cont; TX.streak=0; txCtl(); renderStatus();
+  if(TX.cont){if(TX.st!=='ready'&&TX.st!=='flash'&&TX.st!=='answer') txFlash();}
+  else if(TX.st==='ready'||TX.st==='result') txIdle();
+});
+$('#xRe').addEventListener('click',()=>{TX.ok=0; TX.bad=0; TX.cont=false; TX.streak=0; txIdle(); txMsg(''); txCtl(); renderStatus();});
+$('#xOpts').addEventListener('click',e=>{const b=e.target.closest('[data-o]'); if(b) txAnswer(+b.dataset.o);});
+
+/* ---------- header, rail, tabs, language ---------- */
+function renderStatus(){
+  const el=$('#barR'); let h='';
+  if(S.tab==='contrast'&&isPlay()){const s=C[C.sub]; h=`<span>${tr('c.lv',{n:s.lv+1,m:LV.length})}</span><span>${tr(C.sub==='dark'?'c.stepD':'c.stepB',{d:LV[s.lv][0]})}</span><span>${tr('c.ok')} <strong>${s.ok}</strong></span>`;}
+  else if(S.tab==='colour') h=`<span>${tr('k.lv',{n:G.lv})} · ${G.k}×${G.k}</span><span>${G.hue?esc(G.hue[lang]):''}</span><span>${tr('k.ok')} <strong>${G.ok}</strong></span><span class="lives" role="img" title="${tr('k.lives')}" aria-label="${tr('k.lives')} ${G.lives}">${'●'.repeat(Math.max(0,G.lives))}${'○'.repeat(3-Math.max(0,G.lives))}</span><button class="mini" id="kReset">${tr('reset')}</button>`;
+  else if(S.tab==='reflex') h=`<button class="mini" id="rReset">${tr('reset')}</button>`;
+  else if(S.tab==='flash') h=`<span>${tr('x.ok')} <strong>${TX.ok}</strong></span><span>${tr('x.bad')} <strong>${TX.bad}</strong></span>${TX.cont?`<span>${tr('x.streak')} <strong>${TX.streak}</strong></span>`:''}`;
+  el.innerHTML=h;
+}
+function renderBar(){
+  const head=(t,s)=>`<b>${tr(t)}</b><span class="sub">${tr(s)}</span>`; let h;
+  if(S.tab==='contrast') h=`<b>${tr('c.title')}</b><div class="seg">${segHTML([['dark','c.dark'],['bright','c.bright'],['block','c.block'],['halo','c.halo']],'sub',C.sub)}</div>`;
+  else if(S.tab==='colour') h=head('k.title','k.sub');
+  else if(S.tab==='motion') h=head('m.title','m.sub');
+  else if(S.tab==='reflex') h=head('r.title','r.sub');
+  else h=head('x.title','x.sub');
+  $('#barL').innerHTML=h; renderStatus();
+}
+function renderScores(){ // the rail keeps each test's best so far
+  const put=(k,t)=>{$('#sc-'+k).textContent=t;}, cb=Math.max(C.dark.best,C.bright.best);
+  put('contrast',cb?tr('sc.level',{n:cb}):''); put('colour',G.best?tr('sc.level',{n:G.best}):'');
+  put('reflex',R.best?tr('sc.ms',{n:R.best}):''); put('flash',TX.best?tr('sc.run',{n:TX.best}):'');
+}
+$('#barL').addEventListener('click',e=>{
+  const p=e.target.closest('[data-sub]'); if(!p) return;
+  C.sub=p.dataset.sub; renderBar(); cRender();
+});
+$('#barR').addEventListener('click',e=>{if(e.target.id==='kReset') gRestart(); if(e.target.id==='rReset') rReset();});
+const TABS=['contrast','colour','motion','reflex','flash'];
+const enter={contrast:cRender,colour:()=>{gFit(); renderStatus();},motion:()=>{smFill(); smInfo();},reflex:rRender,flash:txCtl};
+const leave={motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st==='ready'||TX.st==='flash'||TX.st==='result') txIdle();}};
+function setTab(name){
+  if(!TABS.includes(name)) name='contrast';
+  if(S.tab!==name) leave[S.tab]?.();
+  S.tab=name;
+  $$('.tab').forEach(b=>{const on=b.dataset.tab===name; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;});
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));
+  $(`.tab[data-tab="${name}"]`).scrollIntoView?.({block:'nearest',inline:'nearest'}); // keep the chosen tab in sight on the phone strip
+  renderBar(); enter[name]();
+}
+function goTab(name){ // switch first, then mirror into the hash: a sandboxed or data: page never fires hashchange
+  if(name===S.tab) return; setTab(name); try{if(location.hash!=='#'+name) history.pushState(null,'','#'+name);}catch(e){}
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab'); if(b) goTab(b.dataset.tab);});
+$('#tabs').addEventListener('keydown',e=>{ // ARIA tabs: arrows / Home / End move and activate
+  const i=TABS.indexOf(S.tab), n=TABS.length; let j;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') j=(i+1)%n; else if(e.key==='ArrowLeft'||e.key==='ArrowUp') j=(i+n-1)%n; else if(e.key==='Home') j=0; else if(e.key==='End') j=n-1; else return;
+  e.preventDefault(); goTab(TABS[j]); $(`.tab[data-tab="${TABS[j]}"]`).focus();
+});
+addEventListener('hashchange',()=>{const n=location.hash.slice(1); if(n!==S.tab&&TABS.includes(n)) setTab(n);});
+function applyI18n(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant-TW':'en';
+  $$('[data-t]').forEach(el=>{el.textContent=tr(el.dataset.t);});
+  $$('[data-tp]').forEach(el=>{el.placeholder=tr(el.dataset.tp);});
+  $$('[data-ta]').forEach(el=>{el.setAttribute('aria-label',tr(el.dataset.ta));});
+  $('#lang').textContent=lang==='en'?'中文':'EN';
+  smBuild(); txIdle(); txMsg(''); txCtl(); renderBar(); cRender(); rRender(); gamutBadge(); renderScores(); measure();
+  if(TX.cont) txFlash();
+}
+$('#lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en'; store.set('lang',lang); applyI18n(); gRefresh();});
+// real full screen where the page is allowed it; otherwise a focus mode that folds the rail away
+const fsBtn=$('#fs'), app=$('#app');
+const setImm=on=>{app.classList.toggle('imm',on); fsBtn.setAttribute('aria-pressed',String(on));};
+fsBtn.addEventListener('click',async()=>{
+  if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){} return;}
+  if(app.classList.contains('imm')){setImm(false); return;}
+  try{await document.documentElement.requestFullscreen();}catch(e){setImm(true);}
+});
+document.addEventListener('fullscreenchange',()=>fsBtn.setAttribute('aria-pressed',String(!!document.fullscreenElement)));
+document.addEventListener('click',e=>{ // a mouse click must not leave focus on a button here, or Space would press that button again instead of playing
+  if(e.detail>0&&(S.tab==='reflex'||S.tab==='flash')){const b=e.target.closest('button'); if(b) b.blur();}
+});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&app.classList.contains('imm')){setImm(false); return;}
+  if(e.metaKey||e.ctrlKey||e.altKey) return; // browser and OS shortcuts are not answers
+  const typing=e.target.tagName==='INPUT'&&e.target.type!=='range', onBtn=e.target.tagName==='BUTTON';
+  const space=e.code==='Space'||e.key===' '; // virtual keyboards may send key without code
+  if(S.tab==='reflex'&&!typing&&!onBtn&&(space||e.key==='Enter')){e.preventDefault(); if(!e.repeat) rHit(e.timeStamp); return;}
+  if(S.tab==='flash'&&!typing){
+    if(space&&!onBtn){e.preventDefault(); if(!e.repeat) txFlash(); return;}
+    const n=parseInt(e.key,10); if(n>=1&&n<=6) txAnswer(n-1);
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) rStopRound();});
+let rzQ=0;
+const stageRO=new ResizeObserver(()=>{if(rzQ) return; rzQ=requestAnimationFrame(()=>{rzQ=0; if(S.tab==='contrast') cRender(); else if(S.tab==='colour') gFit(); else if(S.tab==='motion') smFill();});});
+stageRO.observe($('#stage'));
+setInterval(()=>{measure(); if(S.tab==='motion') smInfo(); if(S.tab==='flash') txFrLabel();},500);
+
+/* ---------- boot ---------- */
+const pick=s=>({lv:s.lv,ok:s.ok});
+function snapshot(){return {tab:S.tab,lang,c:{sub:C.sub,block:C.block,halo:C.halo,dark:pick(C.dark),bright:pick(C.bright)},g:{lv:G.lv,ok:G.ok,streak:G.streak},sm:{speed:SM.speed,div:SM.div},r:{res:R.res},x:{fr:TX.fr,ok:TX.ok,bad:TX.bad}};}
+function boot(d){
+  d=d||{};
+  if(d.lang&&I[d.lang]) lang=d.lang;
+  if(d.c){C.sub=['dark','bright','block','halo'].includes(d.c.sub)?d.c.sub:'dark'; C.block=[5,15,40,100].includes(+d.c.block)?+d.c.block:5; C.halo=['dot','move','sub','stars'].includes(d.c.halo)?d.c.halo:'dot';
+    for(const k of ['dark','bright']) if(d.c[k]){C[k].lv=Math.min(LV.length-1,Math.max(0,Math.floor(+d.c[k].lv)||0)); C[k].ok=+d.c[k].ok||0;}}
+  if(d.g){G.lv=Math.max(1,Math.floor(+d.g.lv)||1); G.ok=+d.g.ok||0; G.streak=+d.g.streak||0;}
+  if(d.sm){SM.speed=SPEEDS.some(v=>v[0]===+d.sm.speed)?+d.sm.speed:480; SM.div=[0,2,4].includes(+d.sm.div)?+d.sm.div:0;}
+  if(d.r&&Array.isArray(d.r.res)) R.res=d.r.res.filter(v=>typeof v==='number'&&isFinite(v));
+  if(d.x){TX.fr=Math.min(20,Math.max(1,Math.floor(+d.x.fr)||8)); TX.ok=+d.x.ok||0; TX.bad=+d.x.bad||0;}
+  S.tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):(TABS.includes(d.tab)?d.tab:'contrast');
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+S.tab));
+  $$('.tab').forEach(b=>{b.id='tab-'+b.dataset.tab; b.setAttribute('aria-controls','v-'+b.dataset.tab); $('#v-'+b.dataset.tab).setAttribute('aria-labelledby',b.id);});
+  newDigits(C.dark); newDigits(C.bright); gNew();
+  applyI18n(); setTab(S.tab);
+}
+try{window.claude?.hot?.snapshot?.(snapshot);}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
