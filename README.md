@@ -30,7 +30,7 @@ Open `index.html` and pick a test:
 
 | # | Test | What you do | What it probes |
 |---|------|-------------|----------------|
-| 1 | **Contrast** | Read digits drawn a few code values above black or below white. Ten levels, from 6/255 down to 0.5/255, with more digits each time. Two look-only screens: a white patch covering 5–100% of the field, and halo patterns. | Shadow and highlight detail, backlight blooming |
+| 1 | **Contrast** | Read digits drawn a few code values above black or below white. Ten levels, from 6/255 down to 0.5/255, with more digits each time. Three look-only screens: a white patch covering 5–100% of the field, halo patterns and, on an HDR screen, a patch that asks for 2–16× normal white. | Shadow and highlight detail, backlight blooming, HDR peak brightness |
 | 2 | **Colour** | Find the one disc whose colour sits just outside sRGB. The grid grows from 3×3 to 8×8; three tries per level. | Wide-colour (Display P3) coverage |
 | 3 | **Motion** | Read scrolling text. An optional second lane redraws on every 2nd or 4th frame, so half and quarter refresh rate sit next to the real thing. | Refresh rate, motion clarity |
 | 4 | **Reflex** | Five start lights come on; react when they go out. | Reaction time, including the screen's own delay |
@@ -65,12 +65,27 @@ Best scores are kept in the browser's local storage and nowhere else.
   under 100 ms counts as a jump start.
 - **Flash:** compare at equal milliseconds, not equal frames. Two frames at
   120 Hz last as long as one frame at 60 Hz.
+- **HDR peak:** step up from Normal white. The last step that still looks
+  clearly brighter is roughly the screen's limit; the true figure lies
+  between it and the step below. Then grow the patch and watch whether it
+  dims. The steps are multiples of each screen's own normal white, not
+  nits, and dimming a screen raises its multiple: match the two screens'
+  normal white before comparing numbers, or judge the top steps side by
+  side. Look at this screen last, or wait about 20 seconds after leaving
+  it, because a display can stay in its HDR mode for a while after the
+  patch is gone.
 
 ## Limits
 
-- SDR only. It cannot show HDR peak brightness.
-- The refresh rate and colour gamut in the corner are what the browser
-  reports to the page, which can be less than the panel is capable of.
+- The games are SDR. Only the HDR peak screen goes above normal white, and
+  it only appears when the browser reports an HDR screen and can draw to it
+  (checked in Chrome and Safari on macOS).
+- A page can ask for a multiple of normal white, not for a brightness in
+  nits, and it cannot read how much room the screen has left. That is why
+  the HDR screen is for looking, not scoring.
+- The refresh rate, colour gamut and HDR flag in the corner are what the
+  browser reports to the page, which can be less than the panel is capable
+  of.
 
 ## How it works
 
@@ -78,6 +93,12 @@ Best scores are kept in the browser's local storage and nowhere else.
   steps are dithered between two neighbouring values. Positions come from a
   per-level seed and the current field size, so digits never overlap and
   survive a window resize.
+- **HDR peak** clears a WebGPU canvas (16-bit float, extended tone mapping)
+  to a value above 1.0. A step asks for a multiple of normal white in
+  linear light, encoded through the sRGB curve; what a screen shows beyond
+  its current limit is up to the browser and the system. Where WebGPU
+  cannot do that, one embedded full-scale PQ image stands in and the
+  browser maps it to the screen's peak.
 - **Colour** pairs an sRGB colour on the gamut edge with a Display P3 colour
   that clips back to that same sRGB value. Difficulty is the OKLab distance
   between the two.

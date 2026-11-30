@@ -89,6 +89,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #cCv{position:absolute;inset:0;display:block}
 #cBlock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;display:none}
 #cHalo{position:absolute;inset:0;display:none}
+/* centred with auto margins and plain in-flow children: early HDR-image builds of Safari fell back to SDR for transformed or positioned images */
+#cHdr{position:absolute;inset:0;margin:auto;background:#fff;display:none}
+#cHdr canvas,#cHdr img{width:100%;height:100%;display:none;dynamic-range-limit:no-limit}
 .hd{position:absolute;border-radius:50%;background:#fff}
 .hs{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:clamp(18px,2.6vw,30px);font-weight:600;padding:0 16px}
 .marks{position:absolute;inset:0;pointer-events:none}
@@ -178,7 +181,8 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
 .logo .r2{font-size:19px;margin:0}
 .logo .r3{font-size:14px;margin:0}
 .tag,.credit,.scr-h{display:none}
-.scr{margin:0 0 0 auto;border:0;padding:0;text-align:right;line-height:1.2}
+.scr{flex:1 1 0;margin:0;border:0;padding:0;text-align:right;line-height:1.2}
+.bar .seg button{padding:0 8px}
 .scr-hz{font-size:16px;line-height:1.2}
 .scr-g,.scr-w{font-size:12.5px}
 .tools{padding:0}
@@ -236,6 +240,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
           <canvas id="cCv"></canvas>
           <div id="cBlock"></div>
           <div id="cHalo"></div>
+          <div id="cHdr"><canvas id="cHdrCv" width="8" height="8"></canvas><img id="cHdrIm" alt=""></div>
           <div class="marks" id="cMarks"></div>
           <div class="veil" id="cVeil"></div>
         </div>
@@ -252,6 +257,12 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
         </div>
         <div class="ctl" id="cHl" hidden>
           <div class="seg"><button data-halo="dot" data-t="c.hDot">Dot</button><button data-halo="move" data-t="c.hMove">Orbit</button><button data-halo="sub" data-t="c.hSub">Subtitle</button><button data-halo="stars" data-t="c.hStar">Stars</button></div>
+        </div>
+        <div class="ctl" id="cHd" hidden>
+          <span class="lab" data-t="c.hdrSize">Patch</span>
+          <div class="seg" id="cHdSize"><button data-hsize="5">5%</button><button data-hsize="15">15%</button><button data-hsize="40">40%</button><button data-hsize="100">100%</button></div>
+          <span class="lab" data-t="c.hdrLvl">Brightness</span>
+          <div class="seg" id="cHdLvl"></div>
         </div>
         <p class="note" id="cNote"></p>
       </section>
@@ -334,6 +345,9 @@ credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.
 'c.hDot':'Dot','c.hMove':'Orbit','c.hSub':'Subtitle','c.hStar':'Stars',
 'c.haloNote':'Look for a grey glow around the bright parts. Zoned backlights show it; panels that light every pixel stay clean.',
 'c.subText':'A white subtitle over a black scene. Is the black around it clean?',
+'c.hdr':'HDR peak','c.hdrSize':'Patch','c.hdrLvl':'Brightness','c.hdr1':'Normal white',
+'c.hdrNote':'The steps above Normal white ask for more light than an ordinary page can use. Step up one at a time: the last step that still looks clearly brighter is roughly how far this screen can go right now (the true figure lies between it and the step below). Then grow the patch and see whether it dims. No step looks brighter? Lower the screen brightness a little and try again, then set it back before the other tests.',
+'c.hdrNoteImg':'This browser can show only one HDR level here. Switch between the two: with room above white, HDR is clearly the brighter one. No difference? Lower the screen brightness a little and try again, then set it back before the other tests.',
 'k.title':'Odd one out','k.sub':'One disc sits just outside sRGB. Find it.',
 'k.lv':'Level {n}','k.ok':'Found','k.lives':'Tries left',
 'k.found':'Got it.','k.miss':'Not that one.','k.over':'Out of tries at level {n}.','k.bestL':'Best: level {b}','k.again':'Play again',
@@ -375,6 +389,9 @@ credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
 'c.hDot':'亮點','c.hMove':'繞圈','c.hSub':'字幕','c.hStar':'星空',
 'c.haloNote':'注意亮處周圍有沒有一圈灰霧。分區背光的螢幕會出現，逐像素發光的面板不會。',
 'c.subText':'黑色場景上的一行白色字幕，周圍的黑夠乾淨嗎？',
+'c.hdr':'HDR 峰值','c.hdrSize':'方塊','c.hdrLvl':'亮度','c.hdr1':'一般白',
+'c.hdrNote':'「一般白」以上的每一級，都比一般網頁能用的白更亮。一級一級往上加：最後一個還明顯變亮的級數，大約就是這台螢幕現在的極限（實際值落在它和前一級之間）。再把方塊放大，看看亮度會不會掉下來。每一級看起來都一樣？把螢幕亮度調低一點再試，試完記得調回來再做其他測試。',
+'c.hdrNoteImg':'這個瀏覽器在這裡只能顯示一種 HDR 亮度。來回切換看看：螢幕還有餘裕時，HDR 會明顯比較亮。看不出差別？把螢幕亮度調低一點再試，試完記得調回來再做其他測試。',
 'k.title':'找不同','k.sub':'有一顆圓點的顏色剛好落在 sRGB 之外，把它找出來。',
 'k.lv':'第 {n} 關','k.ok':'找到','k.lives':'剩餘機會',
 'k.found':'找到了。','k.miss':'不是這顆。','k.over':'機會用完，停在第 {n} 關。','k.bestL':'最佳：第 {b} 關','k.again':'再玩一次',
@@ -509,16 +526,76 @@ hooks.push(ts=>{
   const el=$('#hMove'); if(!el) return; const a=$('#cArea'), W=a.clientWidth, H=a.clientHeight, r=Math.min(W,H)*.34, g=ts/4000*Math.PI*2;
   el.style.transform=`translate(${(W/2+Math.cos(g)*r-11).toFixed(1)}px,${(H/2+Math.sin(g)*r-11).toFixed(1)}px)`;
 });
+/* ---------- 1b contrast: HDR peak, look only ---------- */
+// The one screen that leaves SDR. A WebGPU canvas with a 16-bit float buffer and extended tone mapping can hold values above 1.0,
+// and the browser shows them above normal white as far as the screen allows. A level is a multiple of normal white in linear light.
+// Where that is missing, a tiny PQ image at full scale stands in: one level, mapped to the screen's peak by the browser.
+const HDR_PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIEAIAAAAb/fWfAAAABGNJQ1AJEAABTSMj/gAAABFJREFUeNpj+E8iYBjVQAsNAOykfpBapLbrAAAAAElFTkSuQmCC';
+const HLV=[1,2,4,8,16];
+const hdrMedia=matchMedia('(dynamic-range: high)');
+const HD={size:5,lvl:1,st:'',gpu:null,on:false,re:false}; // st: '' untried, 'wait', then 'gpu', 'img' or 'none'; re: a dead device has been replaced once
+const hdrImgOK=()=>!!(window.CSS&&CSS.supports&&CSS.supports('dynamic-range-limit','no-limit'));
+const hdrCan=()=>hdrMedia.matches&&(HD.st==='gpu'||HD.st==='img');
+const hdrDown=()=>{ // the GPU path died: ask once for a new device, after that fall back to the image, or drop the screen
+  try{HD.gpu?.ctx.unconfigure();}catch(e){} HD.gpu=null; HD.on=false;
+  if(!HD.re){HD.re=true; hdrInit(); return;}
+  HD.st=hdrImgOK()?'img':'none'; hdrSync();
+};
+function hdrSync(){ // the HDR screen comes and goes with the display the window is on
+  if(C.sub==='hdr'&&!hdrCan()) C.sub='dark';
+  gamutBadge(); if(S.tab==='contrast'){renderBar(); cRender();}
+}
+async function hdrInit(){ // only ever runs on a display the browser calls HDR
+  HD.st='wait'; let gpu=null;
+  try{
+    const ad=navigator.gpu&&await navigator.gpu.requestAdapter({powerPreference:'low-power'}), dev=ad&&await ad.requestDevice(), ctx=dev&&$('#cHdrCv').getContext('webgpu');
+    if(ctx){
+      const cfg={device:dev,format:'rgba16float',colorSpace:'srgb',toneMapping:{mode:'extended'},alphaMode:'opaque'};
+      ctx.configure(cfg);
+      const ok=ctx.getConfiguration?.().toneMapping?.mode==='extended'; // a browser that ignores the request would only ever show SDR
+      ctx.unconfigure();
+      if(ok){gpu={dev,ctx,cfg}; dev.lost.then(()=>{if(HD.gpu===gpu) hdrDown();});}
+    }
+  }catch(e){}
+  HD.gpu=gpu; HD.st=gpu?'gpu':hdrImgOK()?'img':'none';
+  hdrSync();
+}
+const hdrProbe=()=>{if(hdrMedia.matches&&!HD.st) hdrInit();};
+hdrMedia.addEventListener?.('change',()=>{hdrProbe(); hdrSync();});
+function hdrOff(){ // nothing above white may stay on screen while an SDR test runs
+  $('#cHdr').style.display='none';
+  if(HD.on){HD.on=false; try{HD.gpu.ctx.unconfigure();}catch(e){}}
+}
+function hdrDraw(){
+  if(HD.st==='wait') return; // a dead device is being replaced: hdrInit redraws when it is done
+  const a=$('#cArea'), box=$('#cHdr'), im=$('#cHdrIm'), f=Math.sqrt(HD.size/100), gpu=HD.st==='gpu', hot=HD.lvl>1;
+  const seg=$('#cHdLvl'), key=HD.st+lang; // built before the field is measured: the buttons set the height of their row
+  if(seg.dataset.k!==key){seg.dataset.k=key; seg.innerHTML=(gpu?HLV:[1,16]).map(v=>`<button data-hlvl="${v}">${v===1?esc(tr('c.hdr1')):gpu?v+'×':'HDR'}</button>`).join('');}
+  $$('#cHdLvl [data-hlvl]').forEach(b=>b.setAttribute('aria-pressed',String(gpu?+b.dataset.hlvl===HD.lvl:(+b.dataset.hlvl>1)===hot)));
+  $$('#cHdSize [data-hsize]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hsize===HD.size)));
+  box.style.width=Math.round(a.clientWidth*f)+'px'; box.style.height=Math.round(a.clientHeight*f)+'px'; box.style.display='block';
+  $('#cHdrCv').style.display=gpu?'block':'none'; im.style.display=!gpu&&hot?'block':'none';
+  if(!gpu){if(hot&&!im.getAttribute('src')) im.src=HDR_PNG; return;}
+  try{
+    const {dev,ctx,cfg}=HD.gpu, v=enc(HD.lvl); // the canvas holds sRGB-encoded values, so a multiple of white in linear light goes through the sRGB curve
+    if(!HD.on){ctx.configure(cfg); HD.on=true;}
+    const ce=dev.createCommandEncoder();
+    ce.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:[v,v,v,1],loadOp:'clear',storeOp:'store'}]}).end();
+    dev.queue.submit([ce.finish()]);
+  }catch(e){hdrDown();}
+}
 function cRender(){
   const sub=C.sub, play=isPlay();
-  $('#cPlay').hidden=!play; $('#cRes').hidden=!play; $('#cBlk').hidden=sub!=='block'; $('#cHl').hidden=sub!=='halo';
+  $('#cPlay').hidden=!play; $('#cRes').hidden=!play; $('#cBlk').hidden=sub!=='block'; $('#cHl').hidden=sub!=='halo'; $('#cHd').hidden=sub!=='hdr';
+  // set before anything is measured: the note's height changes the field's
+  $('#cNote').textContent=sub==='dark'?tr('c.noteD')+' '+tr('c.tip'):sub==='bright'?tr('c.noteB')+' '+tr('c.tip'):sub==='block'?tr('c.blkNote'):sub==='hdr'?tr(HD.st==='img'?'c.hdrNoteImg':'c.hdrNote'):tr('c.haloNote');
   $('#cArea').classList.toggle('white',sub==='bright');
   $('#cCv').style.display=play?'block':'none'; $('#cBlock').style.display=sub==='block'?'block':'none'; $('#cHalo').style.display=sub==='halo'?'block':'none';
   if(play){const inp=$('#cIn'), want=C[sub].draft||''; if(inp.value!==want) inp.value=want; drawDigits(); cUI();}
   else {$('#cVeil').className='veil'; $('#cMarks').innerHTML='';}
   if(sub==='block') drawBlock();
   if(sub==='halo') drawHalo();
-  $('#cNote').textContent=sub==='dark'?tr('c.noteD')+' '+tr('c.tip'):sub==='bright'?tr('c.noteB')+' '+tr('c.tip'):sub==='block'?tr('c.blkNote'):tr('c.haloNote');
+  if(sub==='hdr'&&S.tab==='contrast') hdrDraw(); else hdrOff(); // a language switch re-renders this view from other tabs too
   renderStatus();
 }
 function cCheck(){
@@ -539,9 +616,14 @@ function cNext(){
 $('#cCheck').addEventListener('click',cCheck);
 $('#cNext').addEventListener('click',cNext);
 $('#cIn').addEventListener('input',e=>{if(isPlay()) C[C.sub].draft=e.target.value;});
-$('#cIn').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing) return; e.preventDefault(); const s=C[C.sub]; if(!s.done&&s.st==='play') cCheck(); else cNext();});
+$('#cIn').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!isPlay()) return; e.preventDefault(); const s=C[C.sub]; if(!s.done&&s.st==='play') cCheck(); else cNext();});
 $('#cBlk').addEventListener('click',e=>{const b=e.target.closest('[data-size]'); if(b){C.block=+b.dataset.size; drawBlock();}});
 $('#cHl').addEventListener('click',e=>{const b=e.target.closest('[data-halo]'); if(b){C.halo=b.dataset.halo; drawHalo();}});
+$('#cHd').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||C.sub!=='hdr') return;
+  if(b.dataset.hsize) HD.size=+b.dataset.hsize; else if(b.dataset.hlvl) HD.lvl=+b.dataset.hlvl; else return;
+  hdrDraw();
+});
 
 /* ---------- 2 colour: one disc outside sRGB ---------- */
 // c = an 8-bit sRGB colour on the gamut edge; e = a linear-light point outside sRGB that an sRGB screen clips back to exactly c.
@@ -586,7 +668,7 @@ function gRefresh(){
   else if(G.miss) gMsg(tr('k.miss'),'bad');
   else gMsg(wide()?'':tr('k.noP3Note'));
 }
-function gamutBadge(){$('#gamV').textContent=tr(wide()?'scr.wide':'scr.std');}
+function gamutBadge(){$('#gamV').textContent=tr(wide()?'scr.wide':'scr.std')+(hdrMedia.matches?' · HDR':'');}
 p3Media.addEventListener?.('change',()=>{gamutBadge(); if(!G.over&&!G.busy&&!G.miss) gRefresh();});
 function gNew(){
   clearTimeout(G.tm); G.k=gDim(G.lv); const tg=gTarget(G.lv);
@@ -781,12 +863,13 @@ function renderStatus(){
 }
 function renderBar(){
   const head=(t,s)=>`<b>${tr(t)}</b><span class="sub">${tr(s)}</span>`; let h;
-  if(S.tab==='contrast') h=`<b>${tr('c.title')}</b><div class="seg">${segHTML([['dark','c.dark'],['bright','c.bright'],['block','c.block'],['halo','c.halo']],'sub',C.sub)}</div>`;
+  if(S.tab==='contrast') h=`<b>${tr('c.title')}</b><div class="seg">${segHTML([['dark','c.dark'],['bright','c.bright'],['block','c.block'],['halo','c.halo'],...(hdrCan()?[['hdr','c.hdr']]:[])],'sub',C.sub)}</div>`;
   else if(S.tab==='colour') h=head('k.title','k.sub');
   else if(S.tab==='motion') h=head('m.title','m.sub');
   else if(S.tab==='reflex') h=head('r.title','r.sub');
   else h=head('x.title','x.sub');
-  $('#barL').innerHTML=h; renderStatus();
+  $('#barL').innerHTML=h; $('#barL [aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'}); // on a phone the fifth screen sits past the edge of the strip
+  renderStatus();
 }
 function renderScores(){ // the rail keeps each test's best so far
   const put=(k,t)=>{$('#sc-'+k).textContent=t;}, cb=Math.max(C.dark.best,C.bright.best);
@@ -800,7 +883,7 @@ $('#barL').addEventListener('click',e=>{
 $('#barR').addEventListener('click',e=>{if(e.target.id==='kReset') gRestart(); if(e.target.id==='rReset') rReset();});
 const TABS=['contrast','colour','motion','reflex','flash'];
 const enter={contrast:cRender,colour:()=>{gFit(); renderStatus();},motion:()=>{smFill(); smInfo();},reflex:rRender,flash:txCtl};
-const leave={motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st==='ready'||TX.st==='flash'||TX.st==='result') txIdle();}};
+const leave={contrast:hdrOff,motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st==='ready'||TX.st==='flash'||TX.st==='result') txIdle();}};
 function setTab(name){
   if(!TABS.includes(name)) name='contrast';
   if(S.tab!==name) leave[S.tab]?.();
@@ -853,7 +936,7 @@ addEventListener('keydown',e=>{
     const n=parseInt(e.key,10); if(n>=1&&n<=6) txAnswer(n-1);
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden) rStopRound();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) rStopRound(); else if(S.tab==='contrast'&&C.sub==='hdr') cRender();});
 let rzQ=0;
 const stageRO=new ResizeObserver(()=>{if(rzQ) return; rzQ=requestAnimationFrame(()=>{rzQ=0; if(S.tab==='contrast') cRender(); else if(S.tab==='colour') gFit(); else if(S.tab==='motion') smFill();});});
 stageRO.observe($('#stage'));
@@ -861,11 +944,12 @@ setInterval(()=>{measure(); if(S.tab==='motion') smInfo(); if(S.tab==='flash') t
 
 /* ---------- boot ---------- */
 const pick=s=>({lv:s.lv,ok:s.ok});
-function snapshot(){return {tab:S.tab,lang,c:{sub:C.sub,block:C.block,halo:C.halo,dark:pick(C.dark),bright:pick(C.bright)},g:{lv:G.lv,ok:G.ok,streak:G.streak},sm:{speed:SM.speed,div:SM.div},r:{res:R.res},x:{fr:TX.fr,ok:TX.ok,bad:TX.bad}};}
+function snapshot(){return {tab:S.tab,lang,c:{sub:C.sub,block:C.block,halo:C.halo,hdr:{size:HD.size,lvl:HD.lvl},dark:pick(C.dark),bright:pick(C.bright)},g:{lv:G.lv,ok:G.ok,streak:G.streak},sm:{speed:SM.speed,div:SM.div},r:{res:R.res},x:{fr:TX.fr,ok:TX.ok,bad:TX.bad}};}
 function boot(d){
   d=d||{};
   if(d.lang&&I[d.lang]) lang=d.lang;
   if(d.c){C.sub=['dark','bright','block','halo'].includes(d.c.sub)?d.c.sub:'dark'; C.block=[5,15,40,100].includes(+d.c.block)?+d.c.block:5; C.halo=['dot','move','sub','stars'].includes(d.c.halo)?d.c.halo:'dot';
+    if(d.c.hdr){HD.size=[5,15,40,100].includes(+d.c.hdr.size)?+d.c.hdr.size:5; HD.lvl=HLV.includes(+d.c.hdr.lvl)?+d.c.hdr.lvl:1;} // the HDR screen itself is never restored: it has to be found again on this display
     for(const k of ['dark','bright']) if(d.c[k]){C[k].lv=Math.min(LV.length-1,Math.max(0,Math.floor(+d.c[k].lv)||0)); C[k].ok=+d.c[k].ok||0;}}
   if(d.g){G.lv=Math.max(1,Math.floor(+d.g.lv)||1); G.ok=+d.g.ok||0; G.streak=+d.g.streak||0;}
   if(d.sm){SM.speed=SPEEDS.some(v=>v[0]===+d.sm.speed)?+d.sm.speed:480; SM.div=[0,2,4].includes(+d.sm.div)?+d.sm.div:0;}
@@ -876,6 +960,7 @@ function boot(d){
   $$('.tab').forEach(b=>{b.id='tab-'+b.dataset.tab; b.setAttribute('aria-controls','v-'+b.dataset.tab); $('#v-'+b.dataset.tab).setAttribute('aria-labelledby',b.id);});
   newDigits(C.dark); newDigits(C.bright); gNew();
   applyI18n(); setTab(S.tab);
+  hdrProbe();
 }
 try{window.claude?.hot?.snapshot?.(snapshot);}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
