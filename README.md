@@ -56,7 +56,7 @@ it.
 | **Contrast** | The highest level whose digits you typed: all of them, no others, in any order. Kept separately for Shadows and Highlights; the rail shows the higher of the two. Levels can be skipped, so a best says that level was read, not every level under it. | One try in 120 at levels 1–2 (three digits out of ten), one in 210 to 252 from level 3. |
 | **Colour** | The highest level cleared in a game played from level 1 on a screen the browser reports as wide-colour. On any other screen the game still plays, says so under the grid, and keeps nothing. | Level 1 in one game out of 3, level 3 in one out of 85, level 5 in one out of about 5,900. |
 | **Motion** | The result of the last blind test: in how many of 16 rounds you named the smoother lane, shown with the two rates and the speed it ran at. The last test, not the best one: a test repeated until it comes out well would say little. | 8 of 16 on average; 12 or more in one test out of 26, 13 or more in one out of 94. |
-| **Reflex** | The lowest median of five starts in a row with no jump start between them. A press before the lights go out, or less than 100 ms after, is a jump start. | Pressing early is a jump start, and a jump start starts the five over. |
+| **Reflex** | The lowest median of ten starts in a row with no jump start between them. A press before the lights go out, or less than 100 ms after, is a jump start. | Pressing early is a jump start, and a jump start starts the ten over. |
 | **Flash** | The longest run of right answers at one exposure, kept per band of exposure (Easy from 120 ms, Steady from 60 ms, Hard from 30 ms, One blink below that) and per language. The exposure is locked during a run. A question left unanswered is a wrong answer. A word that a late frame kept on screen longer than asked is not counted. | One answer in 6; a run of three in one out of 216. |
 
 ## Quickstart
@@ -108,7 +108,7 @@ Test by test:
 - **Reflex:** screens differ by a few milliseconds; your own spread is far
   larger, and the line under the lights shows it: the median and the range
   of every start in the session. The record is the best of however many
-  sets of five you played, so it comes out lower the longer you play. Only
+  sets of ten you played, so it comes out lower the longer you play. Only
   trust a gap between two screens that holds over many alternating rounds.
 - **Flash:** compare at equal milliseconds, not equal frames. Two frames at
   120 Hz last as long as one frame at 60 Hz. Bests are filed by

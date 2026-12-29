@@ -387,8 +387,8 @@ credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.
 'm.resLow':'You took the other lane nearly every time: you do see a difference, and took the choppier lane for the smoother one.',
 'r.title':'Lights out','r.sub':'Five lights come on. React when they go out.',
 'r.idle':'Click to arm','r.idleSub':'Wait for all five lights, then hit it the moment they go out.','r.key':'Space works too',
-'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again. The set of five starts over.',
-'r.done':'Last five starts: median {a} ms. Click for another.','r.next':'Click for start {n}.','r.need':'{k} more for a set of five.','r.med':'Median of {n}','r.range':'Range','r.none':'Your times will line up here. The record is the best median of five starts in a row with no jump start.',
+'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again. The set of {s} starts over.',
+'r.done':'Last {s} starts: median {a} ms. Click for another.','r.next':'Click for start {n}.','r.need':'{k} more for a set of {s}.','r.med':'Median of {n}','r.range':'Range','r.none':'Your times will line up here. The record is the best median of {s} starts in a row with no jump start.',
 'x.title':'Blink and miss','x.sub':'A word shows for a few frames. Which one was it?',
 'x.hint':'Watch the dot.','x.dur':'On screen for','x.fr':'{ms} ms · {n} frames','x.fr1':'{ms} ms · 1 frame',
 'x.easy':'Easy','x.norm':'Steady','x.hard':'Hard','x.hell':'One blink',
@@ -437,8 +437,8 @@ credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
 'm.resLow':'你幾乎每一回都選了另一欄：差別你看得出來，只是把比較頓的那一欄當成比較順的。',
 'r.title':'燈滅起跑','r.sub':'五盞紅燈依序亮起，全部熄滅的瞬間按下去。',
 'r.idle':'點一下準備','r.idleSub':'等五盞燈全亮，熄滅的那一刻馬上反應。','r.key':'也可以按空白鍵',
-'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位。五次要重新算起。',
-'r.done':'近五次起跑的中位數 {a} ms。點一下再來一次。','r.next':'點一下進行第 {n} 次。','r.need':'再 {k} 次就湊滿五次。','r.med':'{n} 次的中位數','r.range':'範圍','r.none':'成績會排在這裡。紀錄取連續五次起跑（中間沒有偷跑）的中位數，越低越好。',
+'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位。{s} 次要重新算起。',
+'r.done':'近 {s} 次起跑的中位數 {a} ms。點一下再來一次。','r.next':'點一下進行第 {n} 次。','r.need':'再 {k} 次就湊滿 {s} 次。','r.med':'{n} 次的中位數','r.range':'範圍','r.none':'成績會排在這裡。紀錄取連續 {s} 次起跑（中間沒有偷跑）的中位數，越低越好。',
 'x.title':'一閃即逝','x.sub':'一個詞只出現幾幀，你看到的是哪一個？',
 'x.hint':'盯著圓點。','x.dur':'顯示時間','x.fr':'{ms} ms · {n} 幀','x.fr1':'{ms} ms · 1 幀',
 'x.easy':'輕鬆','x.norm':'普通','x.hard':'困難','x.hell':'一眨眼',
@@ -840,15 +840,15 @@ $('#mAsk').addEventListener('click',e=>{const b=e.target.closest('[data-lane]');
 /* ---------- 4 reflex: five lights, then lights out ---------- */
 const FALSE_START=100; // nobody reacts to light in under 100 ms: anything faster was a guess
 const SLOW=1500; // slower than this is not a reaction worth keeping as a record
-// The record is the best MEDIAN of five starts in a row with no jump start between them. A single fastest start would be
+// The record is the best MEDIAN of a set of starts in a row with no jump start between them. A single fastest start would be
 // set for good by one press that happens to land just past the 100 ms line, and a mean is dragged along by one slow start.
 // A jump start has to cost something too, or pressing early every time would leave only the presses that landed in time.
-const SET=5;
-const R={st:'idle',res:[],clean:0,lit:0,tm:0,raf:0,goAt:0,best:saved('best_r5',SLOW)}; // clean: starts since the last jump start
+const SET=10; // starts in a set: ten keep the median steadier than five, at the price of a minute before the first record
+const R={st:'idle',res:[],clean:0,lit:0,tm:0,raf:0,goAt:0,best:saved('best_r'+SET,SLOW)}; // clean: starts since the last jump start; the key names the size of the set the record was made over
 function rLamps(){$$('#rLamps .lamp').forEach((el,i)=>el.classList.toggle('on',i<R.lit));}
 function rHist(){
   const h=$('#rHist'), n=R.res.length;
-  if(!n){h.innerHTML=`<span class="note">${esc(tr('r.none'))}</span>`; return;} // .note wraps; a .lab does not, and this line is longer than a phone is wide
+  if(!n){h.innerHTML=`<span class="note">${esc(tr('r.none',{s:SET}))}</span>`; return;} // .note wraps; a .lab does not, and this line is longer than a phone is wide
   const lo=Math.min(...R.res), hi=Math.max(...R.res), from=Math.max(0,n-6);
   h.innerHTML=R.res.slice(from).map((v,i)=>`<span class="rc"><i>#${from+i+1}</i>${v}</span>`).join('')
     +`<span class="ra">${esc(tr('r.med',{n}))} <b>${Math.round(median(R.res))} ms</b></span><span class="ra">${esc(tr('r.range'))} <b>${lo}–${hi} ms</b></span>`;
@@ -858,9 +858,9 @@ function rRender(){
   if(R.st==='idle') m.innerHTML=`<div class="rbig">${tr('r.idle')}</div><div class="rsub">${tr('r.idleSub')}</div><div class="rkey keys">${tr('r.key')}</div>`;
   else if(R.st==='wait') m.innerHTML=`<div class="rbig dim">${tr('r.wait')}</div>`;
   else if(R.st==='go') m.innerHTML=`<div class="rbig">${tr('r.go')}</div>`;
-  else if(R.st==='early') m.innerHTML=`<div class="rbig bad">${tr('r.early')}</div><div class="rsub">${tr('r.earlySub')}</div>`;
+  else if(R.st==='early') m.innerHTML=`<div class="rbig bad">${tr('r.early')}</div><div class="rsub">${tr('r.earlySub',{s:SET})}</div>`;
   else {
-    const sub=R.clean>=SET?tr('r.done',{a:Math.round(median(R.res.slice(-SET)))}):tr('r.next',{n:n+1})+' '+tr('r.need',{k:SET-R.clean});
+    const sub=R.clean>=SET?tr('r.done',{a:Math.round(median(R.res.slice(-SET))),s:SET}):tr('r.next',{n:n+1})+' '+tr('r.need',{k:SET-R.clean,s:SET});
     m.innerHTML=`<div class="rnum">${R.res[n-1]}<small>ms</small></div><div class="rsub">${sub}</div><div class="rkey keys">${tr('r.key')}</div>`;
   }
   rLamps(); rHist();
@@ -870,7 +870,7 @@ function rHit(ts){
   if(R.st==='wait'||(R.st==='go'&&ts-R.goAt<FALSE_START)){rCancelCue(); R.st='early'; R.lit=0; R.clean=0; rRender(); return;}
   if(R.st==='go'){
     const v=Math.round(ts-R.goAt); R.res.push(v); R.clean++;
-    if(R.clean>=SET){const m=Math.round(median(R.res.slice(-SET))); if(m<=SLOW&&(!R.best||m<R.best)){R.best=m; store.set('best_r5',m);}}
+    if(R.clean>=SET){const m=Math.round(median(R.res.slice(-SET))); if(m<=SLOW&&(!R.best||m<R.best)){R.best=m; store.set('best_r'+SET,m);}}
     R.st='res'; rRender(); renderScores(); return;
   }
   // arm: the lights come on one by one, hold for a random beat, then all go out on one frame

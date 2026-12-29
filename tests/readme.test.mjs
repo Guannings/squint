@@ -44,8 +44,8 @@ test('Motion: sixteen rounds in a blind test, and the odds of guessing well', ()
   assert.ok(tail(12) < 1 / 20 && tail(11) > 1 / 20); says('less than one time in 20');
 });
 
-test('Reflex: five starts in a row, and 100 ms for a jump start', () => {
-  assert.equal(value('SET'), 5); says('The lowest median of five starts in a row with no jump start');
+test('Reflex: ten starts in a row, and 100 ms for a jump start', () => {
+  assert.equal(value('SET'), 10); says('The lowest median of ten starts in a row with no jump start'); says('a jump start starts the ten over'); says('sets of ten you played');
   assert.equal(value('FALSE_START'), 100); says('less than 100 ms after, is a jump start');
 });
 

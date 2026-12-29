@@ -71,18 +71,18 @@ test('what the page keeps in the browser: the language and the bests, under its 
   const page = await b.open('#flash', { features: { 'color-gamut': 'p3' } });
   const r = await page.run(w => {
     w.settle(); w.click('#xCont'); w.flash.run(1); w.flash.answer(false);
-    w.click('.tab[data-tab="reflex"]'); [200, 200, 200, 200, 200].forEach(ms => w.reflex.start(ms));
+    w.click('.tab[data-tab="reflex"]'); for (let i = 0; i < 10; i++) w.reflex.start(200);
     w.click('.tab[data-tab="colour"]'); w.colour.pass(1); w.click('#lang'); w.click('#lang');
     return [Object.keys(localStorage).every(k => k.startsWith('squint:')), w.stored(), w.all('.ts').map(e => e.textContent)];
   });
   assert.ok(r[0]);
-  assert.deepEqual(r[1], { best_g_wide: 1, best_r5: 200, best_x_en_easy: 1, lang: 'en' });
+  assert.deepEqual(r[1], { best_g_wide: 1, best_r10: 200, best_x_en_easy: 1, lang: 'en' });
   assert.deepEqual(r[2], ['', 'best: level 1', '', 'best median: 200 ms', 'best run: 1 · Easy']);
 });
 
 test('stored values that make no sense are ignored', async () => {
   let page = await b.open('#flash');
-  await page.run(() => { for (const [k, v] of [['best_x_en_easy', '"many"'], ['best_x_en_hard', '-3'], ['best_r5', '99999'], ['best_g_wide', '{broken'], ['best_dark', '11'], ['lang', '"xx"']]) localStorage.setItem('squint:' + k, v); });
+  await page.run(() => { for (const [k, v] of [['best_x_en_easy', '"many"'], ['best_x_en_hard', '-3'], ['best_r10', '99999'], ['best_g_wide', '{broken'], ['best_dark', '11'], ['lang', '"xx"']]) localStorage.setItem('squint:' + k, v); });
   page = await b.open('#flash', { keep: true });
   const r = await page.run(w => { w.settle(); return [document.documentElement.lang, w.all('.ts').map(e => e.textContent), w.text('#barR')]; });
   assert.deepEqual(r.slice(0, 2), ['en', ['', '', '', '', '']]); assert.match(r[2], /Best run · Easy 0$/);
