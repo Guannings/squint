@@ -29,7 +29,9 @@ test('every text the page asks for exists, and every text that exists is asked f
 test('nothing is loaded from anywhere: no script, style, font, image or request leaves the file', () => {
   assert.deepEqual([...html.matchAll(/<(script|link|img|iframe|source|video|audio)\b[^>]*\b(?:src|href)="(?!data:)([^"]*)"/g)].map(m => m[0]), []);
   assert.deepEqual([...html.matchAll(/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b|@import|url\((?!['"]?data:)/g)].map(m => m[0]), []);
-  assert.deepEqual([...html.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]).filter(u => !u.startsWith('http://www.w3.org/')), ['https://guannings.github.io/squint/'], 'the one address in the file is its own, in a tag for link previews');
+  assert.deepEqual([...html.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]).filter(u => !u.startsWith('http://www.w3.org/')), ['https://guannings.github.io/squint/', 'https://guannings.github.io/squint/docs/squint.png'],
+    'the only addresses in the file are its own and its picture\'s, in two tags that link previews read; the page itself asks for neither');
+  assert.ok(readFileSync(new URL('../docs/squint.png', import.meta.url)).length > 10000, 'and that picture is in the repository');
 });
 
 test('the address chooses the tab, an unknown one falls back to Contrast, and the arrow keys walk the tabs', async () => {
