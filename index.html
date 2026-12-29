@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Squint</title>
+<meta name="description" content="Check a display with your own eyes: four scored games and a motion comparison for shadow detail, wide colour, refresh rate, reaction delay and frame time. One HTML file, nothing loaded from the network. English / 中文.">
+<meta property="og:title" content="Squint">
+<meta property="og:description" content="Can your eyes tell the difference? Four scored games and a motion comparison for checking a display: shadows, wide colour, refresh rate, reaction, frame time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guannings.github.io/squint/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121314'/%3E%3Ctext x='16' y='24' font-size='23' font-weight='800' text-anchor='middle' fill='%23ff5a1f' font-family='system-ui,sans-serif'%3ES%3C/text%3E%3C/svg%3E">
 <style>
 /* VOICE   a small game with a cheeky name and sober test fields
    IDEA    an optician's chart for monitors: a neutral grey housing, so the frame never tints what you are judging
@@ -45,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .scr-hz{font-size:27px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scr-g{font-size:13.5px}
 .scr-w{font-size:12.5px;color:var(--bad);font-variant-numeric:tabular-nums}
-.credit{margin:0;padding:0 10px;font-size:12px;line-height:1.45;color:#7b7d77}
+.credit{margin:0;padding:0 10px;font-size:12px;line-height:1.45;color:#8a8c86}
 /* main column */
 .main{display:flex;flex-direction:column;min-height:0;height:100%}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 16px;border-bottom:1px solid var(--line);min-height:58px}
@@ -84,6 +90,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .gmsg{min-height:44px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;text-align:center;font-weight:700}
 .gmsg.ok{color:var(--ok)}
 .gmsg.bad{color:var(--bad)}
+.gnote{flex-basis:100%;font-weight:500;font-size:13.5px;color:var(--mute)}
+.gnote.ph{display:none}
 /* 1 contrast */
 #cArea.white{background:#fff}
 #cCv{position:absolute;inset:0;display:block}
@@ -103,7 +111,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .veil{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:16px;font-weight:800;font-size:clamp(22px,3.4vw,38px);background:var(--rail);color:var(--ink)}
 .veil.done{display:grid}
 #cIn{min-height:44px;width:min(240px,54vw);padding:0 12px;border-radius:8px;border:1px solid #3c3f43;background:#0d0e0f;font:600 16px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em}
-#cIn::placeholder{letter-spacing:0;font-family:-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;color:#6c6f6a}
+#cIn::placeholder{letter-spacing:0;font-family:-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;color:#7f827c}
 .res{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;min-height:30px;font-weight:700}
 .res .ok{color:var(--ok)}
 .res .bad{color:var(--bad)}
@@ -125,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .lane+.lane{border-left:1px solid var(--line)}
 .track{position:absolute;left:0;right:0;top:0;will-change:transform;padding:0 clamp(14px,3vw,44px)}
 .sl{font-size:clamp(16px,1.7vw,22px);line-height:1.85;color:#eef0f0}
-.sl i{font-style:normal;color:#70736e;font:600 .8em ui-monospace,Menlo,Consolas,monospace;margin-right:.9em}
+.sl i{font-style:normal;color:#7c7f79;font:600 .8em ui-monospace,Menlo,Consolas,monospace;margin-right:.9em}
 .ltag{flex:none;padding:6px 12px;border-bottom:1px solid var(--line);background:#0e0f10;font:700 13px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ltag:empty{display:none}
 /* 4 reflex */
@@ -145,12 +153,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .hist{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;min-height:34px;font-variant-numeric:tabular-nums}
 .rc{padding:4px 9px;border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:14px;white-space:nowrap}
 .rc i{font-style:normal;color:var(--mute);font-weight:600;font-size:12.5px;margin-right:6px}
-.rc.best{border-color:var(--ok);color:var(--ok)}
 .ra{color:var(--mute);font-size:14px;margin-left:6px;white-space:nowrap}
 .ra b{color:var(--ink)}
 /* 5 flash */
 #xArea{display:grid;place-items:center;background:#0b0b0c;max-height:46vh}
-#xHint{position:absolute;left:0;right:0;top:calc(50% + 20px);text-align:center;color:#74776f;font-size:15px}
+#xHint{position:absolute;left:0;right:0;top:calc(50% + 20px);text-align:center;color:#7f827a;font-size:15px}
 #xFix{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc)}
 #xWord{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,9vw,112px);font-weight:800;letter-spacing:.06em;color:#fff;visibility:hidden;white-space:nowrap}
 input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
@@ -161,7 +168,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
 #xOpts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(580px,100%);margin:0 auto;min-height:112px;align-content:start}
 .opt{position:relative;min-height:52px;border-radius:8px;border:1px solid #3c3f43;background:var(--panel);font-size:clamp(16px,2.3vw,21px);font-weight:700;letter-spacing:.04em}
 .opt:hover{border-color:#62666b}
-.opt kbd{position:absolute;left:7px;top:5px;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#7b7d77}
+.opt kbd{position:absolute;left:7px;top:5px;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#8b8d87}
 .opt.good{background:#12351f;border-color:var(--ok);color:#d4ffe5}
 .opt.badc{background:#3a151c;border-color:var(--bad);color:#ffdbe0}
 /* focus mode: used when the page is not allowed real full screen */
@@ -195,6 +202,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
 .bar{padding:8px 12px;min-height:0}
 .bar:not(:has(.seg,.br>*)){display:none}
 .bl b,.sub{display:none}
+.gnote.ph{display:block}
 .view{padding:10px 12px 12px}
 .btn{padding:0 14px}
 }
@@ -218,7 +226,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
       <button class="tab" role="tab" data-tab="flash"><span class="tn">5</span><span class="tl" data-t="tab.flash">Flash</span><span class="ts" id="sc-flash"></span></button>
     </nav>
     <div class="scr">
-      <div class="scr-h" data-t="scr.title">This screen</div>
+      <div class="scr-h" data-t="scr.title">This screen, as the browser reports it</div>
       <div class="scr-hz" id="hzV">-- Hz</div>
       <div class="scr-g" id="gamV"></div>
       <div class="scr-w" id="hzW" hidden></div>
@@ -282,6 +290,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
           <span class="lab" data-t="m.cmp">Compare</span><div class="seg" id="mDiv"></div>
           <button class="btn" id="mPause">Pause</button>
         </div>
+        <p class="note" id="mNote"></p>
       </section>
 
       <section class="view" id="v-reflex" role="tabpanel">
@@ -310,6 +319,7 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
         <div id="xOpts"></div>
         <div class="gmsg" id="xMsg" aria-live="polite"></div>
         <p class="note keys" data-t="x.key">Space shows the next word, 1–6 answers.</p>
+        <p class="note" data-t="x.runNote">A question left unanswered counts as wrong. In a streak run the time on screen stays fixed. Words flash briefly: skip this test if flashing bothers you.</p>
       </section>
     </main>
   </div>
@@ -321,6 +331,7 @@ const store={get(k,d){try{const v=localStorage.getItem('squint:'+k);return v==nu
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const saved=(k,max)=>{const v=Math.floor(+store.get(k,0)); return v>0&&v<=max?v:0;}; // a stored best, or 0 if missing or nonsense
+const median=a=>{const s=[...a].sort((x,y)=>x-y), n=s.length; return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):0;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- words ---------- */
@@ -328,10 +339,10 @@ const I={
 en:{
 tagline:'Can your eyes tell the difference?',
 'tab.contrast':'Contrast','tab.colour':'Colour','tab.motion':'Motion','tab.reflex':'Reflex','tab.flash':'Flash',
-'scr.title':'This screen','scr.wide':'wide colour (P3)','scr.std':'standard colour','scr.drop':'dropping frames: {n} fps',
-fs:'Full screen',best:'Best',reset:'Reset',
+'scr.title':'This screen, as the browser reports it','scr.wide':'wide colour (P3)','scr.std':'standard colour','scr.drop':'dropping frames: {n} fps',
+fs:'Full screen',reset:'Reset',
 credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.',
-'sc.level':'best: level {n}','sc.ms':'best: {n} ms','sc.run':'best run: {n}',
+'sc.level':'best: level {n}','sc.med5':'best median: {n} ms','sc.runAt':'best run: {n} · {b}',
 'c.title':'Faint digits','c.dark':'Shadows','c.bright':'Highlights','c.block':'White patch','c.halo':'Halo',
 'c.lv':'Level {n}/{m}','c.stepD':'{d}/255 above black','c.stepB':'{d}/255 below white','c.ok':'Passed',
 'c.label':'Digits you can see','c.ph':'e.g. 379, any order','c.check':'Check','c.next':'Next level','c.again':'Start over',
@@ -351,31 +362,33 @@ credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.
 'k.title':'Odd one out','k.sub':'One disc sits just outside sRGB. Find it.',
 'k.lv':'Level {n}','k.ok':'Found','k.lives':'Tries left',
 'k.found':'Got it.','k.miss':'Not that one.','k.over':'Out of tries at level {n}.','k.bestL':'Best: level {b}','k.again':'Play again',
-'k.noP3Note':'This browser says the screen is not wide-colour, so the odd disc may be impossible to see.',
+'k.noP3Note':'This browser says the screen is not wide-colour. The odd disc differs only in a way this screen cannot show, so a level passed here is not kept as a best.',
 'm.title':'Moving text','m.sub':'Follow one line with your eyes. Is it still sharp?',
 'm.speed':'Speed','m.s1':'Stroll','m.s2':'Scroll','m.s3':'Flick','m.s4':'Fling',
 'm.cmp':'Compare','m.c0':'Off','m.c2':'vs half rate','m.c4':'vs quarter rate',
 'm.pause':'Pause','m.resume':'Resume','m.lane':'{hz} Hz · {px} px a frame',
+'m.note':'Nothing is scored here: it is a side-by-side look, and the lanes say which is which.','m.calm':'Paused, because this device asks for less motion. Resume starts it.',
 'r.title':'Lights out','r.sub':'Five lights come on. React when they go out.',
 'r.idle':'Click to arm','r.idleSub':'Wait for all five lights, then hit it the moment they go out.','r.key':'Space works too',
-'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again',
-'r.done':'{n} starts done. Last five average {a} ms.','r.next':'Click for start {n}','r.avg':'Average','r.none':'Your times will line up here.',
+'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again. The set of five starts over.',
+'r.done':'Last five starts: median {a} ms. Click for another.','r.next':'Click for start {n}.','r.need':'{k} more for a set of five.','r.med':'Median of {n}','r.range':'Range','r.none':'Your times will line up here. The record is the best median of five starts in a row with no jump start.',
 'x.title':'Blink and miss','x.sub':'A word shows for a few frames. Which one was it?',
 'x.hint':'Watch the dot.','x.dur':'On screen for','x.fr':'{ms} ms · {n} frames','x.fr1':'{ms} ms · 1 frame',
 'x.easy':'Easy','x.norm':'Steady','x.hard':'Hard','x.hell':'One blink',
 'x.flash':'Show a word','x.cont':'Streak run','x.stop':'End run','x.restart':'Clear score',
 'x.q':'Which word was it?','x.right':'Correct.','x.wrong':'It was “{a}”.','x.contEnd':'Run over at {n} in a row.',
-'x.ok':'Right','x.bad':'Wrong','x.streak':'Run','x.bestS':'Best run',
-'x.key':'Space shows the next word, 1–6 answers.',
+'x.skip':'No answer given. It was “{a}”.','x.long':'That word stayed up for {ms} ms, longer than asked. Not counted.',
+'x.ok':'Right','x.bad':'Wrong','x.streak':'Run','x.bestS':'Best run · {b}',
+'x.key':'Space shows the next word, 1–6 answers.','x.runNote':'A question left unanswered counts as wrong. In a streak run the time on screen stays fixed. Words flash briefly: skip this test if flashing bothers you.',
 lines:['Pick a line and follow it up the screen. Can you read it?','Between two frames the text jumps. The faster the screen, the smaller the jump.','Your eyes glide smoothly, but every frame stands still while they move.','A still frame under a moving gaze smears into blur.','Ghost copies trailing the letters mean the panel is slow to change.','Raise the speed until the words stop being words.','Now compare against half rate and watch the slower lane fall apart first.','Scrolling a page, dragging a window, panning a map: same effect.','Alpha bravo charlie delta echo foxtrot golf hotel india juliett.','Kilo lima mike november oscar papa quebec romeo sierra tango.','Sphinx of black quartz, judge my vow.','Pack my box with five dozen liquor jugs.','3.14159 26535 89793 23846 26433 83279','The quick brown fox jumps over the lazy dog.','Small letters go first. Thin strokes vanish before thick ones.','Stare at one spot instead and the blur turns into a flicker.','Reading this comfortably at 60 Hz? Then 60 Hz is enough for you.','How vexingly quick daft zebras jump.','Bright vixens jump; dozy fowl quack.','Read the line numbers out loud as they pass.','0O 1lI 5S 8B rn m: lookalikes blur together first.','Still sharp? Try the next speed up.','Last line. Round we go again.']
 },
 zh:{
 tagline:'你的眼睛看得出差別嗎？',
 'tab.contrast':'明暗','tab.colour':'色彩','tab.motion':'動態','tab.reflex':'反應','tab.flash':'瞬視',
-'scr.title':'這台螢幕','scr.wide':'廣色域（P3）','scr.std':'標準色域','scr.drop':'掉幀中：{n} fps',
-fs:'全螢幕',best:'最佳',reset:'重來',
+'scr.title':'這台螢幕（依瀏覽器回報）','scr.wide':'廣色域（P3）','scr.std':'標準色域','scr.drop':'掉幀中：{n} fps',
+fs:'全螢幕',reset:'重來',
 credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
-'sc.level':'最佳：第 {n} 關','sc.ms':'最佳：{n} ms','sc.run':'最佳連對：{n}',
+'sc.level':'最佳：第 {n} 關','sc.med5':'最佳中位數：{n} ms','sc.runAt':'最佳連對：{n}・{b}',
 'c.title':'隱形數字','c.dark':'暗處','c.bright':'亮處','c.block':'白色方塊','c.halo':'光暈',
 'c.lv':'第 {n}/{m} 關','c.stepD':'比黑亮 {d}/255','c.stepB':'比白暗 {d}/255','c.ok':'過關',
 'c.label':'你看到的數字','c.ph':'例：379，順序不拘','c.check':'對答案','c.next':'下一關','c.again':'從頭再來',
@@ -395,22 +408,24 @@ credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
 'k.title':'找不同','k.sub':'有一顆圓點的顏色剛好落在 sRGB 之外，把它找出來。',
 'k.lv':'第 {n} 關','k.ok':'找到','k.lives':'剩餘機會',
 'k.found':'找到了。','k.miss':'不是這顆。','k.over':'機會用完，停在第 {n} 關。','k.bestL':'最佳：第 {b} 關','k.again':'再玩一次',
-'k.noP3Note':'瀏覽器回報這台螢幕不是廣色域，那顆圓點可能根本看不出來。',
+'k.noP3Note':'瀏覽器回報這台螢幕不是廣色域。那顆圓點的差別超出這台螢幕能顯示的範圍，所以在這裡過關不會記成最佳紀錄。',
 'm.title':'移動文字','m.sub':'眼睛跟著一行字往上走，看看還清不清楚。',
 'm.speed':'速度','m.s1':'慢','m.s2':'中','m.s3':'快','m.s4':'飛快',
 'm.cmp':'對照','m.c0':'關','m.c2':'對比一半更新率','m.c4':'對比四分之一',
 'm.pause':'暫停','m.resume':'繼續','m.lane':'{hz} Hz · 每幀 {px} px',
+'m.note':'這一項不計分，只是並排看；哪一欄是哪個更新率，欄位上都有標示。','m.calm':'已暫停：這台裝置設定了「減少動態效果」。按「繼續」就會開始。',
 'r.title':'燈滅起跑','r.sub':'五盞紅燈依序亮起，全部熄滅的瞬間按下去。',
 'r.idle':'點一下準備','r.idleSub':'等五盞燈全亮，熄滅的那一刻馬上反應。','r.key':'也可以按空白鍵',
-'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位',
-'r.done':'完成 {n} 次起跑，近五次平均 {a} ms。','r.next':'點一下進行第 {n} 次','r.avg':'平均','r.none':'成績會排在這裡。',
+'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位。五次要重新算起。',
+'r.done':'近五次起跑的中位數 {a} ms。點一下再來一次。','r.next':'點一下進行第 {n} 次。','r.need':'再 {k} 次就湊滿五次。','r.med':'{n} 次的中位數','r.range':'範圍','r.none':'成績會排在這裡。紀錄取連續五次起跑（中間沒有偷跑）的中位數，越低越好。',
 'x.title':'一閃即逝','x.sub':'一個詞只出現幾幀，你看到的是哪一個？',
 'x.hint':'盯著圓點。','x.dur':'顯示時間','x.fr':'{ms} ms · {n} 幀','x.fr1':'{ms} ms · 1 幀',
 'x.easy':'輕鬆','x.norm':'普通','x.hard':'困難','x.hell':'一眨眼',
 'x.flash':'出題','x.cont':'連對挑戰','x.stop':'結束挑戰','x.restart':'成績歸零',
 'x.q':'剛剛是哪一個？','x.right':'答對了。','x.wrong':'答案是「{a}」。','x.contEnd':'挑戰結束，連對 {n} 題。',
-'x.ok':'答對','x.bad':'答錯','x.streak':'連對','x.bestS':'最佳連對',
-'x.key':'空白鍵出下一題，數字鍵 1–6 作答。',
+'x.skip':'沒有作答，答案是「{a}」。','x.long':'這一題實際顯示了 {ms} ms，比設定的久，不列入成績。',
+'x.ok':'答對','x.bad':'答錯','x.streak':'連對','x.bestS':'最佳連對・{b}',
+'x.key':'空白鍵出下一題，數字鍵 1–6 作答。','x.runNote':'跳過不答算答錯。連對挑戰進行中，顯示時間固定不能改。畫面會短暫閃出字詞，對閃爍敏感的話請跳過這個測試。',
 lines:['挑一行字，讓視線跟著它往上移動，還讀得出來嗎？','兩幀之間文字會跳一小段，更新率越高，跳得越短。','眼睛是連續移動的，螢幕上的每一幀卻是靜止的。','靜止的畫面碰上移動的視線，筆畫就糊開了。','字後面拖著淡淡的影子，代表面板的反應跟不上。','把速度往上加，找出從哪一段開始讀不下去。','打開「對照」，看看更新率減半的那一欄是不是先糊掉。','捲網頁、拖視窗、滑地圖，都是同一回事。','甲乙丙丁戊己庚辛壬癸，一個字一個字念出來。','子丑寅卯辰巳午未申酉戌亥，還跟得上嗎？','天地玄黃，宇宙洪荒，日月盈昃，辰宿列張。','寒來暑往，秋收冬藏，閏餘成歲，律呂調陽。','3.14159 26535 89793 23846 26433 83279','The quick brown fox jumps over the lazy dog.','筆畫細的字會先消失，像「鬱」「龜」「釁」這種反而糊成一團。','改成盯著同一個位置不動，模糊會變成閃爍。','在 60 Hz 下也讀得很輕鬆？那 60 Hz 對你就夠用了。','己已巳、戊戌戍、日曰、未末：長得像的字最先分不出來。','把每一行開頭的編號念出來。','速度越快，兩幀之間跳過的距離就越大。','讀到這裡還很清楚的話，試試更快一級。','人山人海、車水馬龍、川流不息、絡繹不絕。','最後一行，繞回開頭再來一圈。']
 }};
 const BANK={
@@ -423,16 +438,24 @@ const segHTML=(items,attr,cur)=>items.map(([v,k])=>`<button data-${attr}="${v}" 
 
 /* ---------- frame clock + this-screen readout ---------- */
 const S={tab:'contrast'};
-const stamps=[], deltas=[], hooks=[]; let prevTs=0, hz=60, hzKnown=false, frameNo=0;
+const stamps=[], hooks=[]; let hz=60, hzKnown=false, frameNo=0; // stamps: the times of the frames of the last second
 function frame(ts){
-  if(prevTs){const d=ts-prevTs; if(d>2&&d<100){deltas.push(d); if(deltas.length>90) deltas.shift();}}
-  prevTs=ts; frameNo++; stamps.push(ts); while(stamps.length&&ts-stamps[0]>1000) stamps.shift();
+  frameNo++; stamps.push(ts); while(stamps.length&&ts-stamps[0]>1000) stamps.shift();
   for(const h of hooks) h(ts);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+// The rate is 1000 over the MEAN gap between the frames of the last second, late frames left out, and not over the median
+// gap: browsers round frame times (to 1 ms in some, 0.1 ms in others). At 1 ms a 120 Hz screen gives gaps of 8 and 9 ms, two
+// in three of them 8: the median is 8, which would read 125 Hz, while the mean is the true 8.33. A whole second of frames
+// keeps that rounding under half a hertz up to 480 Hz.
+function hzFrom(times){
+  const d=times.slice(1).map((t,i)=>t-times[i]).filter(v=>v>0); if(d.length<=10) return 0;
+  const m=median(d), keep=d.filter(v=>v>=m*.5&&v<=m*1.5); // a gap of two frames or more is a late frame, not the screen's rate
+  return 1000/(keep.reduce((a,b)=>a+b,0)/keep.length);
+}
 function measure(){
-  if(deltas.length>10){const s=[...deltas].sort((a,b)=>a-b); hz=1000/s[s.length>>1]; hzKnown=true;}
+  const got=hzFrom(stamps); if(got){hz=got; hzKnown=true;}
   // frames actually delivered over the last second; only judged once a full second has been seen
   const span=stamps.length>1?stamps[stamps.length-1]-stamps[0]:0, fps=span>0?(stamps.length-1)*1000/span:0, drop=hzKnown&&span>=900&&fps<hz*.88;
   $('#hzV').textContent=hzKnown?Math.round(hz)+' Hz':'-- Hz';
@@ -469,7 +492,7 @@ function drawDigits(){
   const dpr=window.devicePixelRatio||1, cw=Math.round(W*dpr), ch=Math.round(H*dpr);
   cv.style.width=W+'px'; cv.style.height=H+'px'; if(cv.width!==cw||cv.height!==ch){cv.width=cw; cv.height=ch;}
   const dark=C.sub==='dark', s=C[C.sub], base=dark?0:255, sign=dark?1:-1;
-  const ctx=cv.getContext('2d',{willReadFrequently:true}); ctx.fillStyle=dark?'#000':'#fff'; ctx.fillRect(0,0,cw,ch);
+  const ctx=cv.getContext('2d'); ctx.fillStyle=dark?'#000':'#fff'; ctx.fillRect(0,0,cw,ch);
   if(s.done) return;
   const L=layout(s,W,H), d=LV[s.lv][0], fs=Math.round(L.fs*dpr), bw=Math.ceil(fs*.85), bh=Math.ceil(fs*1.15), fl=Math.floor(d), fr=d-fl;
   const m=document.createElement('canvas'); m.width=bw; m.height=bh; const mc=m.getContext('2d',{willReadFrequently:true});
@@ -477,11 +500,13 @@ function drawDigits(){
   s.digits.forEach((dg,i)=>{
     mc.clearRect(0,0,bw,bh); mc.fillText(String(dg),bw/2,bh/2+fs*.04);
     const al=mc.getImageData(0,0,bw,bh).data, x0=Math.round(L.pos[i].x*cw-bw/2), y0=Math.round(L.pos[i].y*ch-bh/2);
-    const img=ctx.getImageData(x0,y0,bw,bh), p=img.data;
+    // The digit's box is written from nothing, never read back from the field: some browsers add noise to what a page reads
+    // from a canvas, and one code value of noise would be a third of the signal at the last levels. (The boxes never overlap.)
+    const img=ctx.createImageData(bw,bh), p=img.data;
     for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){
-      const k=(y*bw+x)*4; if(al[k+3]<128) continue;
+      const k=(y*bw+x)*4, on=al[k+3]>=128;
       // fractional steps (0.5, 0.75 ...) are dithered between two neighbouring code values
-      const v=base+sign*(fl+(BAYER[((y0+y)&3)*4+((x0+x)&3)]<fr?1:0)); p[k]=p[k+1]=p[k+2]=v; p[k+3]=255;
+      p[k]=p[k+1]=p[k+2]=on?base+sign*(fl+(BAYER[((y0+y)&3)*4+((x0+x)&3)]<fr?1:0)):base; p[k+3]=255;
     }
     ctx.putImageData(img,x0,y0);
   });
@@ -657,7 +682,7 @@ function seenK(h,k){ // deep levels: never let the odd disc round to the very sa
 }
 const p3Media=matchMedia('(color-gamut: p3)');
 const wide=()=>p3Media.matches&&!!(window.CSS&&CSS.supports&&CSS.supports('color','color(display-p3 1 0 0)'));
-const G={lv:1,ok:0,streak:0,lives:3,best:saved('best_g',999),k:3,odd:0,hue:null,kk:1,miss:0,over:false,last:'',busy:false,tm:0};
+const G={lv:1,ok:0,fair:true,lives:3,best:saved('best_g_wide',999),k:3,odd:0,hue:null,kk:1,miss:0,over:false,last:'',busy:false,tm:0}; // fair: every level of this game so far was passed on a wide-colour screen
 const gDim=lv=>lv<=1?3:lv<=3?4:lv<=7?5:lv<=8?6:lv<=10?7:8;
 const gTarget=lv=>.045*Math.pow(.84,lv-1);
 function gFit(){const a=$('#kArea'), w=a.clientWidth, h=a.clientHeight; if(!w||!h) return; $('#kGrid').style.setProperty('--gs',Math.max(120,Math.min(w,h)-28)+'px');}
@@ -666,10 +691,13 @@ function gRefresh(){
   if(G.over) gMsg(tr('k.over',{n:G.lv})+' '+tr('k.bestL',{b:G.best||0}),'bad',true);
   else if(G.busy) gMsg(tr('k.found'),'ok');
   else if(G.miss) gMsg(tr('k.miss'),'bad');
-  else gMsg(wide()?'':tr('k.noP3Note'));
+  else gMsg('');
+  // Under the message, in smaller type: on a screen that is not wide-colour, that nothing is kept (through every message,
+  // not only before the first miss); otherwise, on a phone, the task, which the folded header no longer shows.
+  $('#kMsg').insertAdjacentHTML('beforeend',wide()?`<span class="gnote ph">${esc(tr('k.sub'))}</span>`:`<span class="gnote">${esc(tr('k.noP3Note'))}</span>`);
 }
 function gamutBadge(){$('#gamV').textContent=tr(wide()?'scr.wide':'scr.std')+(hdrMedia.matches?' · HDR':'');}
-p3Media.addEventListener?.('change',()=>{gamutBadge(); if(!G.over&&!G.busy&&!G.miss) gRefresh();});
+p3Media.addEventListener?.('change',()=>{gamutBadge(); gRefresh();});
 function gNew(){
   clearTimeout(G.tm); G.k=gDim(G.lv); const tg=gTarget(G.lv);
   let pool=HUES.filter(h=>h.max>=tg*.97&&h.k!==G.last); if(!pool.length) pool=HUES.slice();
@@ -681,15 +709,17 @@ function gNew(){
   [...grid.children].forEach((b,i)=>{b.style.background=base; if(i===G.odd) b.style.background=odd;});
   gFit(); gRefresh(); renderStatus();
 }
-function gRestart(){G.lv=1; G.ok=0; G.streak=0; gNew();}
+function gRestart(){G.lv=1; G.ok=0; G.fair=true; gNew();}
 $('#kGrid').addEventListener('click',e=>{
   const b=e.target.closest('.tile'); if(!b||G.over||G.busy||b.classList.contains('x')) return;
   if(+b.dataset.n===G.odd){
-    G.ok++; G.streak=G.miss?0:G.streak+1; if(G.lv>G.best){G.best=G.lv; store.set('best_g',G.best);}
+    // Without wide colour the odd disc's difference is outside what the screen shows, and finding it is a guess (one disc in
+    // nine at level 1, with three tries). Such a level is played, but neither it nor a later level of the same game is kept as a best.
+    G.ok++; if(!wide()) G.fair=false; if(G.fair&&G.lv>G.best){G.best=G.lv; store.set('best_g_wide',G.best);}
     b.classList.add('ans'); G.busy=true;
     G.tm=setTimeout(()=>{G.lv++; gNew();},450);
   } else {
-    b.classList.add('x'); G.miss++; G.lives--; G.streak=0;
+    b.classList.add('x'); G.miss++; G.lives--;
     if(G.lives<=0){G.over=true; $('#kGrid').children[G.odd].classList.add('ans');}
   }
   gRefresh(); renderStatus(); renderScores();
@@ -698,7 +728,8 @@ $('#kMsg').addEventListener('click',e=>{if(e.target.id==='kAgain') gRestart();})
 
 /* ---------- 3 motion: scrolling lanes ---------- */
 // Lane A redraws every frame. Lane B redraws on every 2nd or 4th frame, which is what a screen with half or a quarter of the refresh rate would show.
-const SM={speed:480,div:0,paused:false,y:0,last:null,hA:1,hB:1};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const SM={speed:480,div:0,paused:calm.matches,y:0,last:null,hA:1,hB:1}; // the text scrolls as soon as the tab opens, unless the device asks for less motion
 const SPEEDS=[[240,'m.s1'],[480,'m.s2'],[960,'m.s3'],[1600,'m.s4']], DIVS=[[0,'m.c0'],[2,'m.c2'],[4,'m.c4']];
 function smFill(){ // enough copies of the text that a lane never runs dry, however tall the screen is
   const A=$('#mTrA'), B=$('#mTrB'), LH=$('#mA .lwin').clientHeight; if(!A.firstElementChild||!LH) return;
@@ -716,6 +747,7 @@ function smInfo(){
 function smCtl(){
   $('#mSpeed').innerHTML=segHTML(SPEEDS,'speed',SM.speed); $('#mDiv').innerHTML=segHTML(DIVS,'div',SM.div);
   $('#mPause').textContent=tr(SM.paused?'m.resume':'m.pause');
+  $('#mNote').textContent=tr(SM.paused&&calm.matches?'m.calm':'m.note');
   $('#mArea').classList.toggle('two',!!SM.div); $('#mB').hidden=!SM.div;
   smFill(); smInfo();
 }
@@ -739,14 +771,18 @@ $('#mPause').addEventListener('click',()=>{SM.paused=!SM.paused; SM.last=null; s
 /* ---------- 4 reflex: five lights, then lights out ---------- */
 const FALSE_START=100; // nobody reacts to light in under 100 ms: anything faster was a guess
 const SLOW=1500; // slower than this is not a reaction worth keeping as a record
-const R={st:'idle',res:[],lit:0,tm:0,raf:0,goAt:0,best:saved('best_r',SLOW)};
+// The record is the best MEDIAN of five starts in a row with no jump start between them. A single fastest start would be
+// set for good by one press that happens to land just past the 100 ms line, and a mean is dragged along by one slow start.
+// A jump start has to cost something too, or pressing early every time would leave only the presses that landed in time.
+const SET=5;
+const R={st:'idle',res:[],clean:0,lit:0,tm:0,raf:0,goAt:0,best:saved('best_r5',SLOW)}; // clean: starts since the last jump start
 function rLamps(){$$('#rLamps .lamp').forEach((el,i)=>el.classList.toggle('on',i<R.lit));}
 function rHist(){
   const h=$('#rHist'), n=R.res.length;
-  if(!n){h.innerHTML=`<span class="lab">${esc(tr('r.none'))}</span>`; return;}
-  const best=Math.min(...R.res), avg=Math.round(R.res.reduce((a,b)=>a+b,0)/n), from=Math.max(0,n-6);
-  h.innerHTML=R.res.slice(from).map((v,i)=>`<span class="rc${v===best?' best':''}"><i>#${from+i+1}</i>${v}</span>`).join('')
-    +`<span class="ra">${esc(tr('r.avg'))} <b>${avg} ms</b></span><span class="ra">${esc(tr('best'))} <b>${best} ms</b></span>`;
+  if(!n){h.innerHTML=`<span class="note">${esc(tr('r.none'))}</span>`; return;} // .note wraps; a .lab does not, and this line is longer than a phone is wide
+  const lo=Math.min(...R.res), hi=Math.max(...R.res), from=Math.max(0,n-6);
+  h.innerHTML=R.res.slice(from).map((v,i)=>`<span class="rc"><i>#${from+i+1}</i>${v}</span>`).join('')
+    +`<span class="ra">${esc(tr('r.med',{n}))} <b>${Math.round(median(R.res))} ms</b></span><span class="ra">${esc(tr('r.range'))} <b>${lo}–${hi} ms</b></span>`;
 }
 function rRender(){
   $('#rArea').className='area '+R.st; const m=$('#rText'), n=R.res.length;
@@ -755,16 +791,17 @@ function rRender(){
   else if(R.st==='go') m.innerHTML=`<div class="rbig">${tr('r.go')}</div>`;
   else if(R.st==='early') m.innerHTML=`<div class="rbig bad">${tr('r.early')}</div><div class="rsub">${tr('r.earlySub')}</div>`;
   else {
-    const last5=R.res.slice(-5), a=Math.round(last5.reduce((x,y)=>x+y,0)/last5.length);
-    m.innerHTML=`<div class="rnum">${R.res[n-1]}<small>ms</small></div><div class="rsub">${n%5===0?tr('r.done',{n,a}):tr('r.next',{n:n+1})}</div><div class="rkey keys">${tr('r.key')}</div>`;
+    const sub=R.clean>=SET?tr('r.done',{a:Math.round(median(R.res.slice(-SET)))}):tr('r.next',{n:n+1})+' '+tr('r.need',{k:SET-R.clean});
+    m.innerHTML=`<div class="rnum">${R.res[n-1]}<small>ms</small></div><div class="rsub">${sub}</div><div class="rkey keys">${tr('r.key')}</div>`;
   }
   rLamps(); rHist();
 }
 function rCancelCue(){clearTimeout(R.tm); cancelAnimationFrame(R.raf);}
 function rHit(ts){
-  if(R.st==='wait'||(R.st==='go'&&ts-R.goAt<FALSE_START)){rCancelCue(); R.st='early'; R.lit=0; rRender(); return;}
+  if(R.st==='wait'||(R.st==='go'&&ts-R.goAt<FALSE_START)){rCancelCue(); R.st='early'; R.lit=0; R.clean=0; rRender(); return;}
   if(R.st==='go'){
-    const v=Math.round(ts-R.goAt); R.res.push(v); if(v<=SLOW&&(!R.best||v<R.best)){R.best=v; store.set('best_r',v);}
+    const v=Math.round(ts-R.goAt); R.res.push(v); R.clean++;
+    if(R.clean>=SET){const m=Math.round(median(R.res.slice(-SET))); if(m<=SLOW&&(!R.best||m<R.best)){R.best=m; store.set('best_r5',m);}}
     R.st='res'; rRender(); renderScores(); return;
   }
   // arm: the lights come on one by one, hold for a random beat, then all go out on one frame
@@ -782,7 +819,7 @@ function rHit(ts){
   R.tm=setTimeout(step,380);
 }
 function rStopRound(){if(R.st==='wait'||R.st==='go'){rCancelCue(); R.st='idle'; R.lit=0; rRender();}}
-function rReset(){rCancelCue(); R.res=[]; R.st='idle'; R.lit=0; rRender();}
+function rReset(){rCancelCue(); R.res=[]; R.clean=0; R.st='idle'; R.lit=0; rRender();}
 $('#rArea').addEventListener('pointerdown',e=>{
   if(e.button!==0) return;
   e.preventDefault(); e.currentTarget.focus({preventScroll:true}); rHit(e.timeStamp);
@@ -790,14 +827,24 @@ $('#rArea').addEventListener('pointerdown',e=>{
 $('#rArea').addEventListener('click',e=>{if(e.detail===0) rHit(e.timeStamp);}); // assistive-technology activation
 
 /* ---------- 5 flash: a word for a few frames ---------- */
-const TX={fr:8,st:'idle',ans:'',opts:[],pick:-1,ok:0,bad:0,cont:false,streak:0,best:saved('best_x',99999),tm:0,raf:0,gi:-1};
-const txLevel=ms=>ms>=120?['x.easy','']:ms>=60?['x.norm','']:ms>=30?['x.hard',' hot']:['x.hell',' hot'];
+// A run of right answers only means something together with how long the words were on screen and which words they were.
+// So a best run is kept per band of exposure in milliseconds (the four bands the badge shows) and per language (the two
+// word lists are not equally hard), the exposure cannot be changed during a run, a run ends when the language changes, and
+// a question left unanswered is a wrong answer.
+const BANDS=[['easy',120],['norm',60],['hard',30],['hell',0]]; // [name, shortest exposure in ms], easiest first
+const txBand=ms=>BANDS.find(b=>ms>=b[1]-.5)[0]; // half a millisecond of slack: 3 frames at 100 Hz measure as 29.99 or 30.01 ms
+const tooLong=(shown,frames,period)=>shown>(frames+.5)*period; // a late frame keeps the word up longer than was asked for
+const xKey=(l,b)=>'best_x_'+l+'_'+b;
+const TX={fr:8,st:'idle',ans:'',opts:[],pick:-1,ok:0,bad:0,cont:false,streak:0,band:'easy',tm:0,raf:0,gi:-1,
+  bests:Object.fromEntries(Object.keys(BANK).map(l=>[l,Object.fromEntries(BANDS.map(b=>[b[0],saved(xKey(l,b[0]),99999)]))]))};
+const txLevel=ms=>{const k=txBand(ms); return ['x.'+k,k==='hard'||k==='hell'?' hot':''];};
+const txNowBand=()=>TX.cont?TX.band:txBand(TX.fr*1000/hz); // the band of the run under way, or of the slider as it stands
 function txFrLabel(){
   const n=TX.fr, ms=n*1000/hz, [k,c]=txLevel(ms);
   $('#xFrV').textContent=tr(n===1?'x.fr1':'x.fr',{n,ms:ms<20?ms.toFixed(1):Math.round(ms)});
   const b=$('#xBadge'); b.className='badge'+c; b.textContent=tr(k);
 }
-function txCtl(){const c=$('#xCont'); c.textContent=tr(TX.cont?'x.stop':'x.cont'); c.classList.toggle('stop',TX.cont); $('#xSl').value=TX.fr; txFrLabel();}
+function txCtl(){const c=$('#xCont'); c.textContent=tr(TX.cont?'x.stop':'x.cont'); c.classList.toggle('stop',TX.cont); const sl=$('#xSl'); sl.value=TX.fr; sl.disabled=TX.cont; txFrLabel();}
 function txMsg(s,c){const m=$('#xMsg'); m.className='gmsg '+(c||''); m.textContent=s;}
 function txOpts(){
   const box=$('#xOpts');
@@ -818,36 +865,49 @@ function txFlash(){
   $('#xHint').hidden=true; $('#xFix').hidden=false; txOpts(); txMsg('');
   const N=TX.fr;
   TX.tm=setTimeout(()=>{
-    let n=0;
-    const step=()=>{ // visible for exactly N frames of this screen
+    let n=0, t0=0;
+    const step=ts=>{ // asked to be visible for N frames of this screen; the two frame times say how long it really was
       if(TX.st!=='ready'&&TX.st!=='flash') return;
-      if(n===0){TX.st='flash'; $('#xFix').hidden=true; fl.style.visibility='visible';}
-      else if(n>=N){fl.style.visibility='hidden'; $('#xFix').hidden=false; TX.st='answer'; txOpts(); return;}
+      if(n===0){TX.st='flash'; t0=ts; $('#xFix').hidden=true; fl.style.visibility='visible';}
+      else if(n>=N){
+        fl.style.visibility='hidden'; $('#xFix').hidden=false;
+        const shown=ts-t0;
+        if(hzKnown&&tooLong(shown,N,1000/hz)){ // the browser was late with a frame: the word was up longer, so the answer proves nothing
+          txIdle(); txMsg(tr('x.long',{ms:Math.round(shown)}));
+          if(TX.cont) TX.tm=setTimeout(txFlash,1200); // the run goes on with another word, at no cost
+          return;
+        }
+        TX.st='answer'; txOpts(); return;
+      }
       n++; TX.raf=requestAnimationFrame(step);
     };
     TX.raf=requestAnimationFrame(step);
   },600);
 }
+function txWrong(m){ // a wrong answer, or a question nobody answered; either ends a run
+  TX.bad++; if(TX.cont){m+=' '+tr('x.contEnd',{n:TX.streak}); TX.cont=false; TX.streak=0; txCtl();}
+  txMsg(m,'bad'); $('#xHint').hidden=false; txOpts(); renderStatus(); renderScores();
+}
 function txAnswer(i){
   if(TX.st!=='answer'||i<0||i>=TX.opts.length) return;
   TX.pick=i; TX.st='result'; const right=TX.opts[i]===TX.ans;
-  if(right){
-    TX.ok++; if(TX.cont){TX.streak++; if(TX.streak>TX.best){TX.best=TX.streak; store.set('best_x',TX.best);}}
-    txMsg(tr('x.right')+(TX.cont?` ${tr('x.streak')} ${TX.streak}`:''),'ok');
-    if(TX.cont) TX.tm=setTimeout(txFlash,800);
-  } else {
-    TX.bad++; let m=tr('x.wrong',{a:TX.ans});
-    if(TX.cont){m+=' '+tr('x.contEnd',{n:TX.streak}); TX.cont=false; TX.streak=0; txCtl();}
-    txMsg(m,'bad');
-  }
+  if(!right){txWrong(tr('x.wrong',{a:TX.ans})); return;}
+  TX.ok++; if(TX.cont){TX.streak++; const bs=TX.bests[lang]; if(TX.streak>bs[TX.band]){bs[TX.band]=TX.streak; store.set(xKey(lang,TX.band),TX.streak);}}
+  txMsg(tr('x.right')+(TX.cont?` ${tr('x.streak')} ${TX.streak}`:''),'ok');
+  if(TX.cont) TX.tm=setTimeout(txFlash,800);
   $('#xHint').hidden=false; txOpts(); renderStatus(); renderScores();
 }
-$('#xSl').addEventListener('input',e=>{TX.fr=+e.target.value; txFrLabel();});
-$('#xGo').addEventListener('click',txFlash);
+function txGo(){ // the player asks for a word (the button, or Space)
+  if(TX.st==='answer'){TX.st='result'; TX.pick=-1; txWrong(tr('x.skip',{a:TX.ans})); return;} // not while one is waiting for its answer
+  txFlash();
+}
+$('#xSl').addEventListener('input',e=>{if(TX.cont){e.target.value=TX.fr; return;} TX.fr=+e.target.value; txFrLabel(); renderStatus();});
+$('#xGo').addEventListener('click',txGo);
 $('#xCont').addEventListener('click',()=>{
-  TX.cont=!TX.cont; TX.streak=0; txCtl(); renderStatus();
+  TX.cont=!TX.cont; TX.streak=0; if(TX.cont) TX.band=txBand(TX.fr*1000/hz); // filed under the exposure it starts with
+  txCtl(); renderStatus();
   if(TX.cont){if(TX.st!=='ready'&&TX.st!=='flash'&&TX.st!=='answer') txFlash();}
-  else if(TX.st==='ready'||TX.st==='result') txIdle();
+  else if(TX.st!=='flash'&&TX.st!=='answer') txIdle(); // also drops a next word that was already on its way
 });
 $('#xRe').addEventListener('click',()=>{TX.ok=0; TX.bad=0; TX.cont=false; TX.streak=0; txIdle(); txMsg(''); txCtl(); renderStatus();});
 $('#xOpts').addEventListener('click',e=>{const b=e.target.closest('[data-o]'); if(b) txAnswer(+b.dataset.o);});
@@ -858,7 +918,7 @@ function renderStatus(){
   if(S.tab==='contrast'&&isPlay()){const s=C[C.sub]; h=`<span>${tr('c.lv',{n:s.lv+1,m:LV.length})}</span><span>${tr(C.sub==='dark'?'c.stepD':'c.stepB',{d:LV[s.lv][0]})}</span><span>${tr('c.ok')} <strong>${s.ok}</strong></span>`;}
   else if(S.tab==='colour') h=`<span>${tr('k.lv',{n:G.lv})} · ${G.k}×${G.k}</span><span>${G.hue?esc(G.hue[lang]):''}</span><span>${tr('k.ok')} <strong>${G.ok}</strong></span><span class="lives" role="img" title="${tr('k.lives')}" aria-label="${tr('k.lives')} ${G.lives}">${'●'.repeat(Math.max(0,G.lives))}${'○'.repeat(3-Math.max(0,G.lives))}</span><button class="mini" id="kReset">${tr('reset')}</button>`;
   else if(S.tab==='reflex') h=`<button class="mini" id="rReset">${tr('reset')}</button>`;
-  else if(S.tab==='flash') h=`<span>${tr('x.ok')} <strong>${TX.ok}</strong></span><span>${tr('x.bad')} <strong>${TX.bad}</strong></span>${TX.cont?`<span>${tr('x.streak')} <strong>${TX.streak}</strong></span>`:''}`;
+  else if(S.tab==='flash'){const b=txNowBand(); h=`<span>${tr('x.ok')} <strong>${TX.ok}</strong></span><span>${tr('x.bad')} <strong>${TX.bad}</strong></span>${TX.cont?`<span>${tr('x.streak')} <strong>${TX.streak}</strong></span>`:''}<span>${tr('x.bestS',{b:tr('x.'+b)})} <strong>${TX.bests[lang][b]}</strong></span>`;}
   el.innerHTML=h;
 }
 function renderBar(){
@@ -874,16 +934,18 @@ function renderBar(){
 function renderScores(){ // the rail keeps each test's best so far
   const put=(k,t)=>{$('#sc-'+k).textContent=t;}, cb=Math.max(C.dark.best,C.bright.best);
   put('contrast',cb?tr('sc.level',{n:cb}):''); put('colour',G.best?tr('sc.level',{n:G.best}):'');
-  put('reflex',R.best?tr('sc.ms',{n:R.best}):''); put('flash',TX.best?tr('sc.run',{n:TX.best}):'');
+  const xs=TX.bests[lang], xb=[...BANDS].reverse().find(b=>xs[b[0]]); // the hardest band a run has been made in, in this language
+  put('reflex',R.best?tr('sc.med5',{n:R.best}):''); put('flash',xb?tr('sc.runAt',{n:xs[xb[0]],b:tr('x.'+xb[0])}):'');
 }
 $('#barL').addEventListener('click',e=>{
   const p=e.target.closest('[data-sub]'); if(!p) return;
-  C.sub=p.dataset.sub; renderBar(); cRender();
+  C.sub=p.dataset.sub; if(C.sub==='hdr') HD.lvl=1; // up to 16 times normal white: every visit starts at 1 and is stepped up by hand
+  renderBar(); cRender();
 });
 $('#barR').addEventListener('click',e=>{if(e.target.id==='kReset') gRestart(); if(e.target.id==='rReset') rReset();});
 const TABS=['contrast','colour','motion','reflex','flash'];
-const enter={contrast:cRender,colour:()=>{gFit(); renderStatus();},motion:()=>{smFill(); smInfo();},reflex:rRender,flash:txCtl};
-const leave={contrast:hdrOff,motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st==='ready'||TX.st==='flash'||TX.st==='result') txIdle();}};
+const enter={contrast:()=>{if(C.sub==='hdr') HD.lvl=1; cRender();},colour:()=>{gFit(); renderStatus();},motion:()=>{smFill(); smInfo();},reflex:rRender,flash:txCtl};
+const leave={contrast:hdrOff,motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st!=='answer') txIdle();}};
 function setTab(name){
   if(!TABS.includes(name)) name='contrast';
   if(S.tab!==name) leave[S.tab]?.();
@@ -909,8 +971,8 @@ function applyI18n(){
   $$('[data-tp]').forEach(el=>{el.placeholder=tr(el.dataset.tp);});
   $$('[data-ta]').forEach(el=>{el.setAttribute('aria-label',tr(el.dataset.ta));});
   $('#lang').textContent=lang==='en'?'中文':'EN';
+  TX.cont=false; TX.streak=0; // a run does not carry over into the other language's words
   smBuild(); txIdle(); txMsg(''); txCtl(); renderBar(); cRender(); rRender(); gamutBadge(); renderScores(); measure();
-  if(TX.cont) txFlash();
 }
 $('#lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en'; store.set('lang',lang); applyI18n(); gRefresh();});
 // real full screen where the page is allowed it; otherwise a focus mode that folds the rail away
@@ -932,7 +994,7 @@ addEventListener('keydown',e=>{
   const space=e.code==='Space'||e.key===' '; // virtual keyboards may send key without code
   if(S.tab==='reflex'&&!typing&&!onBtn&&(space||e.key==='Enter')){e.preventDefault(); if(!e.repeat) rHit(e.timeStamp); return;}
   if(S.tab==='flash'&&!typing){
-    if(space&&!onBtn){e.preventDefault(); if(!e.repeat) txFlash(); return;}
+    if(space&&!onBtn){e.preventDefault(); if(!e.repeat) txGo(); return;}
     const n=parseInt(e.key,10); if(n>=1&&n<=6) txAnswer(n-1);
   }
 });
@@ -940,30 +1002,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden) rStopRound
 let rzQ=0;
 const stageRO=new ResizeObserver(()=>{if(rzQ) return; rzQ=requestAnimationFrame(()=>{rzQ=0; if(S.tab==='contrast') cRender(); else if(S.tab==='colour') gFit(); else if(S.tab==='motion') smFill();});});
 stageRO.observe($('#stage'));
-setInterval(()=>{measure(); if(S.tab==='motion') smInfo(); if(S.tab==='flash') txFrLabel();},500);
+// Dragging the window to a screen with another pixel ratio (or zooming) changes how many real pixels a digit covers, without
+// any resize: the dithered digits have to be drawn again, or the browser stretches the old ones.
+let dprQ=null;
+const dprWatch=()=>{dprQ?.removeEventListener?.('change',dprChange); dprQ=matchMedia(`(resolution: ${window.devicePixelRatio||1}dppx)`); dprQ.addEventListener?.('change',dprChange);};
+function dprChange(){dprWatch(); if(S.tab==='contrast') cRender();}
+dprWatch();
+setInterval(()=>{measure(); if(S.tab==='motion') smInfo(); if(S.tab==='flash'){txFrLabel(); renderStatus();}},500);
 
 /* ---------- boot ---------- */
-const pick=s=>({lv:s.lv,ok:s.ok});
-function snapshot(){return {tab:S.tab,lang,c:{sub:C.sub,block:C.block,halo:C.halo,hdr:{size:HD.size,lvl:HD.lvl},dark:pick(C.dark),bright:pick(C.bright)},g:{lv:G.lv,ok:G.ok,streak:G.streak},sm:{speed:SM.speed,div:SM.div},r:{res:R.res},x:{fr:TX.fr,ok:TX.ok,bad:TX.bad}};}
-function boot(d){
-  d=d||{};
-  if(d.lang&&I[d.lang]) lang=d.lang;
-  if(d.c){C.sub=['dark','bright','block','halo'].includes(d.c.sub)?d.c.sub:'dark'; C.block=[5,15,40,100].includes(+d.c.block)?+d.c.block:5; C.halo=['dot','move','sub','stars'].includes(d.c.halo)?d.c.halo:'dot';
-    if(d.c.hdr){HD.size=[5,15,40,100].includes(+d.c.hdr.size)?+d.c.hdr.size:5; HD.lvl=HLV.includes(+d.c.hdr.lvl)?+d.c.hdr.lvl:1;} // the HDR screen itself is never restored: it has to be found again on this display
-    for(const k of ['dark','bright']) if(d.c[k]){C[k].lv=Math.min(LV.length-1,Math.max(0,Math.floor(+d.c[k].lv)||0)); C[k].ok=+d.c[k].ok||0;}}
-  if(d.g){G.lv=Math.max(1,Math.floor(+d.g.lv)||1); G.ok=+d.g.ok||0; G.streak=+d.g.streak||0;}
-  if(d.sm){SM.speed=SPEEDS.some(v=>v[0]===+d.sm.speed)?+d.sm.speed:480; SM.div=[0,2,4].includes(+d.sm.div)?+d.sm.div:0;}
-  if(d.r&&Array.isArray(d.r.res)) R.res=d.r.res.filter(v=>typeof v==='number'&&isFinite(v));
-  if(d.x){TX.fr=Math.min(20,Math.max(1,Math.floor(+d.x.fr)||8)); TX.ok=+d.x.ok||0; TX.bad=+d.x.bad||0;}
-  S.tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):(TABS.includes(d.tab)?d.tab:'contrast');
+function boot(){
+  S.tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'contrast';
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+S.tab));
   $$('.tab').forEach(b=>{b.id='tab-'+b.dataset.tab; b.setAttribute('aria-controls','v-'+b.dataset.tab); $('#v-'+b.dataset.tab).setAttribute('aria-labelledby',b.id);});
   newDigits(C.dark); newDigits(C.bright); gNew();
   applyI18n(); setTab(S.tab);
   hdrProbe();
 }
-try{window.claude?.hot?.snapshot?.(snapshot);}catch(e){}
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+boot();
 }
 </script>
 </body>
