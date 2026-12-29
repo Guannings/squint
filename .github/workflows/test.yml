@@ -1,0 +1,31 @@
+name: Tests
+
+# The games are played in the Chrome that the runner already has, with the page's clock replaced (tests/in-page.js).
+# Nothing is installed: Node's own test runner, WebSocket and fetch are all the tests use.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Play the games in Chrome (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Which Chrome
+        run: google-chrome --version
+      - name: Run the tests
+        run: node --test --test-concurrency=2 --test-timeout=120000   # two Chromes at a time: the runner has few cores
