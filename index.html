@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Squint</title>
-<meta name="description" content="Check a display with your own eyes: four scored games and a motion comparison for shadow detail, wide colour, refresh rate, reaction delay and frame time. One HTML file, nothing loaded from the network. English / 中文.">
+<meta name="description" content="Check a display with your own eyes: five small scored games for shadow detail, wide colour, refresh rate, reaction delay and frame time. One HTML file, nothing loaded from the network. English / 中文.">
 <meta property="og:title" content="Squint">
-<meta property="og:description" content="Can your eyes tell the difference? Four scored games and a motion comparison for checking a display: shadows, wide colour, refresh rate, reaction, frame time.">
+<meta property="og:description" content="Can your eyes tell the difference? Five small scored games for checking a display: shadows, wide colour, refresh rate, reaction, frame time.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guannings.github.io/squint/">
 <meta property="og:image" content="https://guannings.github.io/squint/docs/squint.png">
@@ -137,6 +137,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .sl i{font-style:normal;color:#7c7f79;font:600 .8em ui-monospace,Menlo,Consolas,monospace;margin-right:.9em}
 .ltag{flex:none;padding:6px 12px;border-bottom:1px solid var(--line);background:#0e0f10;font:700 13px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ltag:empty{display:none}
+#mArea.gap .track{visibility:hidden}
+#mQ.ok{color:var(--ok);font-weight:700}
+#mQ.bad{color:var(--bad);font-weight:700}
+#mMsg{font-weight:600;font-size:14.5px;line-height:1.45;max-width:76ch;margin:0 auto}
 /* 4 reflex */
 #rArea{display:grid;place-items:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:16px;background:#0a0a0b}
 #rArea:focus-visible{outline:1px solid #8a8d88;outline-offset:-5px}
@@ -286,11 +290,19 @@ input[type=range]{width:min(300px,52vw);accent-color:var(--acc);height:30px}
           <div class="lane" id="mA"><div class="ltag" id="mTagA"></div><div class="lwin"><div class="track" id="mTrA"></div></div></div>
           <div class="lane" id="mB" hidden><div class="ltag" id="mTagB"></div><div class="lwin"><div class="track" id="mTrB" aria-hidden="true"></div></div></div>
         </div>
-        <div class="ctl">
+        <div class="ctl" id="mCtl">
           <span class="lab" data-t="m.speed">Speed</span><div class="seg" id="mSpeed"></div>
           <span class="lab" data-t="m.cmp">Compare</span><div class="seg" id="mDiv"></div>
           <button class="btn" id="mPause">Pause</button>
+          <button class="btn" id="mBlind" data-t="m.blind">Blind test</button>
         </div>
+        <div class="ctl" id="mAsk" hidden>
+          <span class="lab" id="mQ" aria-live="polite"></span>
+          <button class="btn pri" data-lane="A">A</button>
+          <button class="btn pri" data-lane="B">B</button>
+          <button class="btn" id="mEnd" data-t="m.end">End test</button>
+        </div>
+        <div class="gmsg" id="mMsg" aria-live="polite" hidden></div>
         <p class="note" id="mNote"></p>
       </section>
 
@@ -343,7 +355,7 @@ tagline:'Can your eyes tell the difference?',
 'scr.title':'This screen, as the browser reports it','scr.wide':'wide colour (P3)','scr.std':'standard colour','scr.drop':'dropping frames: {n} fps',
 fs:'Full screen',reset:'Reset',
 credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.',
-'sc.level':'best: level {n}','sc.med5':'best median: {n} ms','sc.runAt':'best run: {n} · {b}',
+'sc.level':'best: level {n}','sc.med5':'best median: {n} ms','sc.runAt':'best run: {n} · {b}','sc.blind':'blind test: {k}/{n}',
 'c.title':'Faint digits','c.dark':'Shadows','c.bright':'Highlights','c.block':'White patch','c.halo':'Halo',
 'c.lv':'Level {n}/{m}','c.stepD':'{d}/255 above black','c.stepB':'{d}/255 below white','c.ok':'Passed',
 'c.label':'Digits you can see','c.ph':'e.g. 379, any order','c.check':'Check','c.next':'Next level','c.again':'Start over',
@@ -368,7 +380,11 @@ credit:'Idea from a display blind test by 壹加壹 (1+1). Rebuilt from scratch.
 'm.speed':'Speed','m.s1':'Stroll','m.s2':'Scroll','m.s3':'Flick','m.s4':'Fling',
 'm.cmp':'Compare','m.c0':'Off','m.c2':'vs half rate','m.c4':'vs quarter rate',
 'm.pause':'Pause','m.resume':'Resume','m.lane':'{hz} Hz · {px} px a frame',
-'m.note':'Nothing is scored here: it is a side-by-side look, and the lanes say which is which.','m.calm':'Paused, because this device asks for less motion. Resume starts it.',
+'m.note':'The lanes say which is which. The blind test takes the labels away and asks which lane is smoother, {n} times.','m.calm':'Paused, because this device asks for less motion. Resume starts it.',
+'m.blind':'Blind test','m.end':'End test','m.ask':'Round {i} of {n}: which lane is smoother?','m.right':'Right.','m.wrong':'Wrong.','m.st':'Round {i}/{n}',
+'m.btNote':'One lane is redrawn on every frame, the other on every {d} frames. Which lane is which is decided by chance, again for each round.','m.btKeys':'Keys A and B answer.',
+'m.res':'{k} of {n} right: {a} Hz against {b} Hz, {s}. Guessing alone gets {k} or more {o}.','m.in':'about 1 time in {x}','m.in100':'about {x} times in 100','m.always':'every time',
+'m.resLow':'You took the other lane nearly every time: you do see a difference, and took the choppier lane for the smoother one.',
 'r.title':'Lights out','r.sub':'Five lights come on. React when they go out.',
 'r.idle':'Click to arm','r.idleSub':'Wait for all five lights, then hit it the moment they go out.','r.key':'Space works too',
 'r.wait':'Wait for lights out…','r.go':'Go!','r.early':'Jump start','r.earlySub':'Click to line up again. The set of five starts over.',
@@ -389,7 +405,7 @@ tagline:'你的眼睛看得出差別嗎？',
 'scr.title':'這台螢幕（依瀏覽器回報）','scr.wide':'廣色域（P3）','scr.std':'標準色域','scr.drop':'掉幀中：{n} fps',
 fs:'全螢幕',reset:'重來',
 credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
-'sc.level':'最佳：第 {n} 關','sc.med5':'最佳中位數：{n} ms','sc.runAt':'最佳連對：{n}・{b}',
+'sc.level':'最佳：第 {n} 關','sc.med5':'最佳中位數：{n} ms','sc.runAt':'最佳連對：{n}・{b}','sc.blind':'盲測：{k}/{n}',
 'c.title':'隱形數字','c.dark':'暗處','c.bright':'亮處','c.block':'白色方塊','c.halo':'光暈',
 'c.lv':'第 {n}/{m} 關','c.stepD':'比黑亮 {d}/255','c.stepB':'比白暗 {d}/255','c.ok':'過關',
 'c.label':'你看到的數字','c.ph':'例：379，順序不拘','c.check':'對答案','c.next':'下一關','c.again':'從頭再來',
@@ -414,7 +430,11 @@ credit:'靈感來自壹加壹的螢幕盲測影片，程式為重新製作。',
 'm.speed':'速度','m.s1':'慢','m.s2':'中','m.s3':'快','m.s4':'飛快',
 'm.cmp':'對照','m.c0':'關','m.c2':'對比一半更新率','m.c4':'對比四分之一',
 'm.pause':'暫停','m.resume':'繼續','m.lane':'{hz} Hz · 每幀 {px} px',
-'m.note':'這一項不計分，只是並排看；哪一欄是哪個更新率，欄位上都有標示。','m.calm':'已暫停：這台裝置設定了「減少動態效果」。按「繼續」就會開始。',
+'m.note':'兩欄各是哪個更新率，欄位上都有標示。盲測會把標示拿掉，問你哪一欄比較順，一共 {n} 回。','m.calm':'已暫停：這台裝置設定了「減少動態效果」。按「繼續」就會開始。',
+'m.blind':'盲測','m.end':'結束盲測','m.ask':'第 {i}／{n} 回：哪一欄比較順？','m.right':'答對。','m.wrong':'答錯。','m.st':'第 {i}/{n} 回',
+'m.btNote':'一欄每一幀都重畫，另一欄每 {d} 幀才重畫一次。哪一欄是哪一種，每一回都重新隨機決定。','m.btKeys':'也可以按 A、B 鍵作答。',
+'m.res':'{n} 回答對 {k} 回：{a} Hz 對 {b} Hz，速度「{s}」。光靠猜，答對 {k} 回以上{o}。','m.in':'大約 {x} 次才有 1 次','m.in100':'大約 100 次有 {x} 次','m.always':'每次都辦得到',
+'m.resLow':'你幾乎每一回都選了另一欄：差別你看得出來，只是把比較頓的那一欄當成比較順的。',
 'r.title':'燈滅起跑','r.sub':'五盞紅燈依序亮起，全部熄滅的瞬間按下去。',
 'r.idle':'點一下準備','r.idleSub':'等五盞燈全亮，熄滅的那一刻馬上反應。','r.key':'也可以按空白鍵',
 'r.wait':'等燈滅…','r.go':'衝！','r.early':'偷跑','r.earlySub':'點一下重新排位。五次要重新算起。',
@@ -729,8 +749,12 @@ $('#kMsg').addEventListener('click',e=>{if(e.target.id==='kAgain') gRestart();})
 
 /* ---------- 3 motion: scrolling lanes ---------- */
 // Lane A redraws every frame. Lane B redraws on every 2nd or 4th frame, which is what a screen with half or a quarter of the refresh rate would show.
+// In the blind test the labels go, and for each round a coin flip decides which of the two lanes is the one held back.
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const SM={speed:480,div:0,paused:calm.matches,y:0,last:null,hA:1,hB:1}; // the text scrolls as soon as the tab opens, unless the device asks for less motion
+const BT_N=16; // rounds in a blind test: by guessing, 12 or more right comes up 1 time in 26, 13 or more 1 time in 94
+const btSaved=()=>{const r=store.get('m_last',null), int=v=>Number.isInteger(v); return r&&int(r.k)&&int(r.n)&&r.n>0&&r.k>=0&&r.k<=r.n?r:null;};
+const SM={speed:480,div:0,paused:calm.matches,y:0,last:null,hA:1,hB:1,bt:null,rec:btSaved()}; // the text scrolls as soon as the tab opens, unless the device asks for less motion; bt: the blind test under way or just done; rec: the last one finished
+const btOn=()=>!!SM.bt&&SM.bt.st!=='done';
 const SPEEDS=[[240,'m.s1'],[480,'m.s2'],[960,'m.s3'],[1600,'m.s4']], DIVS=[[0,'m.c0'],[2,'m.c2'],[4,'m.c4']];
 function smFill(){ // enough copies of the text that a lane never runs dry, however tall the screen is
   const A=$('#mTrA'), B=$('#mTrB'), LH=$('#mA .lwin').clientHeight; if(!A.firstElementChild||!LH) return;
@@ -743,31 +767,75 @@ function smFill(){ // enough copies of the text that a lane never runs dry, howe
 }
 function smInfo(){
   const tag=n=>tr('m.lane',{hz:Math.round(hz/n),px:(SM.speed*n/hz).toFixed(1)});
+  if(btOn()){$('#mTagA').textContent='A'; $('#mTagB').textContent='B'; return;} // a rate on a lane would give the answer away
   $('#mTagA').textContent=hzKnown?tag(1):''; $('#mTagB').textContent=hzKnown&&SM.div?tag(SM.div):'';
 }
+// The chance of k or more right out of n when every answer is a coin flip: the exact binomial tail.
+function tail(k,n){let c=1, s=0; for(let i=0;i<=n;i++){if(i>=k) s+=c; c=c*(n-i)/(i+1);} return s/2**n;}
+const odds=p=>p>.995?tr('m.always'):p>=.1?tr('m.in100',{x:Math.round(p*100)}):tr('m.in',{x:Math.round(1/p).toLocaleString('en-US')});
+function btResult(r){ // the count, what was compared, and how often guessing does as well: the reader draws the conclusion
+  let s=tr('m.res',{k:r.k,n:r.n,a:r.hz,b:Math.round(r.hz/r.div),s:tr(SPEEDS.find(v=>v[0]===r.speed)[1]),o:odds(tail(r.k,r.n))});
+  if(tail(r.n-r.k,r.n)<.05) s+=' '+tr('m.resLow'); // as far under half as guessing rarely gets: the lanes were told apart, and named the wrong way round
+  return s;
+}
 function smCtl(){
+  const t=SM.bt, on=btOn();
   $('#mSpeed').innerHTML=segHTML(SPEEDS,'speed',SM.speed); $('#mDiv').innerHTML=segHTML(DIVS,'div',SM.div);
   $('#mPause').textContent=tr(SM.paused?'m.resume':'m.pause');
-  $('#mNote').textContent=tr(SM.paused&&calm.matches?'m.calm':'m.note');
-  $('#mArea').classList.toggle('two',!!SM.div); $('#mB').hidden=!SM.div;
+  $('#mCtl').hidden=on; $('#mAsk').hidden=!on; // during a test the speed and the comparison stay as they were when it began
+  if(on){
+    const q=$('#mQ'), gap=t.st==='gap', told=gap&&t.right!==null; // told: the verdict on the round just answered is showing
+    q.className='lab'+(told?(t.right?' ok':' bad'):''); q.textContent=told?tr(t.right?'m.right':'m.wrong'):tr('m.ask',{i:t.i+1,n:BT_N});
+    $$('#mAsk [data-lane]').forEach(b=>{b.disabled=gap;});
+  }
+  const msg=$('#mMsg'), done=!!t&&t.st==='done'; msg.hidden=!done; msg.textContent=done?btResult(SM.rec):'';
+  if(on) $('#mNote').innerHTML=esc(tr('m.btNote',{d:SM.div}))+` <span class="keys">${esc(tr('m.btKeys'))}</span>`;
+  else $('#mNote').textContent=tr(SM.paused&&calm.matches?'m.calm':'m.note',{n:BT_N});
+  $('#mArea').classList.toggle('two',!!SM.div); $('#mArea').classList.toggle('gap',on&&t.st==='gap'); $('#mB').hidden=!SM.div;
   smFill(); smInfo();
 }
+// A round: a coin flip for the lane that is held back, and a new place for each lane's text. The held-back lane trails by
+// half a step on average, so two lanes showing the same line side by side would give it away to a ruler; with each lane's
+// text somewhere else, only how a lane moves is left to judge by.
+function btRound(){
+  const t=SM.bt; t.slow=rnd(2)?'A':'B'; t.oA=Math.random()*1e5; t.oB=Math.random()*1e5; t.st='ask';
+  smPut($('#mTrA'),SM.hA,t.oA); smPut($('#mTrB'),SM.hB,t.oB); // both lanes are put in their new places before the text shows again: left to its own next turn, the held-back lane would be seen to jump
+  smCtl(); renderStatus();
+}
+function btStart(){
+  if(!SM.div) SM.div=2; SM.paused=false; SM.last=null;
+  const t=SM.bt={i:0,k:0,slow:'B',oA:0,oB:0,st:'gap',right:null,tm:0}; smCtl(); renderStatus();
+  t.tm=setTimeout(btRound,700); // the text is hidden for a moment before every round, the first one too, so no change of lane is ever seen happening
+}
+function btAnswer(lane){ // the lane the player takes for the smoother one
+  const t=SM.bt; if(!btOn()||t.st!=='ask') return;
+  t.right=lane!==t.slow; t.i++; if(t.right) t.k++; t.st='gap'; smCtl(); renderStatus();
+  t.tm=setTimeout(()=>{
+    if(t.i<BT_N){btRound(); return;}
+    t.st='done'; SM.rec={k:t.k,n:BT_N,hz:Math.round(hz),div:SM.div,speed:SM.speed}; store.set('m_last',SM.rec); renderScores(); smCtl(); renderStatus();
+  },700);
+}
+function btStop(){if(!SM.bt) return; clearTimeout(SM.bt.tm); SM.bt=null; smCtl(); renderStatus();} // ends a test with nothing kept, or puts a result away
 function smBuild(){
   const one=`<div class="cp">${I[lang].lines.map((l,i)=>`<div class="sl"><i>${String(i+1).padStart(2,'0')}</i>${esc(l)}</div>`).join('')}</div>`;
   $('#mTrA').innerHTML=one; $('#mTrB').innerHTML=one; smCtl();
 }
-const smPut=(el,h)=>{const dpr=window.devicePixelRatio||1; el.style.transform=`translate3d(0,${(-Math.round((SM.y%h)*dpr)/dpr).toFixed(2)}px,0)`;};
+const smPut=(el,h,off)=>{const dpr=window.devicePixelRatio||1; el.style.transform=`translate3d(0,${(-Math.round(((SM.y+off)%h)*dpr)/dpr).toFixed(2)}px,0)`;};
 hooks.push(ts=>{
   if(S.tab!=='motion') return;
   const dt=SM.last===null?0:Math.min(100,ts-SM.last); SM.last=ts;
   if(SM.paused) return;
   SM.y+=SM.speed*dt/1000;
-  smPut($('#mTrA'),SM.hA);
-  if(SM.div&&frameNo%SM.div===0) smPut($('#mTrB'),SM.hB);
+  const on=btOn(), tick=!SM.div||frameNo%SM.div===0, slowA=on&&SM.bt.slow==='A'; // outside a blind round it is always lane B that is held back
+  if(!slowA||tick) smPut($('#mTrA'),SM.hA,on?SM.bt.oA:0);
+  if(SM.div&&(slowA||tick)) smPut($('#mTrB'),SM.hB,on?SM.bt.oB:0);
 });
-$('#mSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]'); if(b){SM.speed=+b.dataset.speed; smCtl();}});
-$('#mDiv').addEventListener('click',e=>{const b=e.target.closest('[data-div]'); if(b){SM.div=+b.dataset.div; smCtl();}});
-$('#mPause').addEventListener('click',()=>{SM.paused=!SM.paused; SM.last=null; smCtl();});
+$('#mSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-speed]'); if(b&&!btOn()){SM.speed=+b.dataset.speed; SM.bt=null; smCtl();}});
+$('#mDiv').addEventListener('click',e=>{const b=e.target.closest('[data-div]'); if(b&&!btOn()){SM.div=+b.dataset.div; SM.bt=null; smCtl();}});
+$('#mPause').addEventListener('click',()=>{if(btOn()) return; SM.paused=!SM.paused; SM.last=null; smCtl();});
+$('#mBlind').addEventListener('click',btStart);
+$('#mEnd').addEventListener('click',btStop);
+$('#mAsk').addEventListener('click',e=>{const b=e.target.closest('[data-lane]'); if(b) btAnswer(b.dataset.lane);});
 
 /* ---------- 4 reflex: five lights, then lights out ---------- */
 const FALSE_START=100; // nobody reacts to light in under 100 ms: anything faster was a guess
@@ -918,6 +986,7 @@ function renderStatus(){
   const el=$('#barR'); let h='';
   if(S.tab==='contrast'&&isPlay()){const s=C[C.sub]; h=`<span>${tr('c.lv',{n:s.lv+1,m:LV.length})}</span><span>${tr(C.sub==='dark'?'c.stepD':'c.stepB',{d:LV[s.lv][0]})}</span><span>${tr('c.ok')} <strong>${s.ok}</strong></span>`;}
   else if(S.tab==='colour') h=`<span>${tr('k.lv',{n:G.lv})} · ${G.k}×${G.k}</span><span>${G.hue?esc(G.hue[lang]):''}</span><span>${tr('k.ok')} <strong>${G.ok}</strong></span><span class="lives" role="img" title="${tr('k.lives')}" aria-label="${tr('k.lives')} ${G.lives}">${'●'.repeat(Math.max(0,G.lives))}${'○'.repeat(3-Math.max(0,G.lives))}</span><button class="mini" id="kReset">${tr('reset')}</button>`;
+  else if(S.tab==='motion'&&btOn()) h=`<span>${tr('m.st',{i:Math.min(SM.bt.i+1,BT_N),n:BT_N})}</span><span>${tr('x.ok')} <strong>${SM.bt.k}</strong></span>`;
   else if(S.tab==='reflex') h=`<button class="mini" id="rReset">${tr('reset')}</button>`;
   else if(S.tab==='flash'){const b=txNowBand(); h=`<span>${tr('x.ok')} <strong>${TX.ok}</strong></span><span>${tr('x.bad')} <strong>${TX.bad}</strong></span>${TX.cont?`<span>${tr('x.streak')} <strong>${TX.streak}</strong></span>`:''}<span>${tr('x.bestS',{b:tr('x.'+b)})} <strong>${TX.bests[lang][b]}</strong></span>`;}
   el.innerHTML=h;
@@ -935,6 +1004,7 @@ function renderBar(){
 function renderScores(){ // the rail keeps each test's best so far
   const put=(k,t)=>{$('#sc-'+k).textContent=t;}, cb=Math.max(C.dark.best,C.bright.best);
   put('contrast',cb?tr('sc.level',{n:cb}):''); put('colour',G.best?tr('sc.level',{n:G.best}):'');
+  put('motion',SM.rec?tr('sc.blind',{k:SM.rec.k,n:SM.rec.n}):''); // the last blind test, not the best: a test repeated until it comes out well would say little
   const xs=TX.bests[lang], xb=[...BANDS].reverse().find(b=>xs[b[0]]); // the hardest band a run has been made in, in this language
   put('reflex',R.best?tr('sc.med5',{n:R.best}):''); put('flash',xb?tr('sc.runAt',{n:xs[xb[0]],b:tr('x.'+xb[0])}):'');
 }
@@ -946,7 +1016,7 @@ $('#barL').addEventListener('click',e=>{
 $('#barR').addEventListener('click',e=>{if(e.target.id==='kReset') gRestart(); if(e.target.id==='rReset') rReset();});
 const TABS=['contrast','colour','motion','reflex','flash'];
 const enter={contrast:()=>{if(C.sub==='hdr') HD.lvl=1; cRender();},colour:()=>{gFit(); renderStatus();},motion:()=>{smFill(); smInfo();},reflex:rRender,flash:txCtl};
-const leave={contrast:hdrOff,motion:()=>{SM.last=null;},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st!=='answer') txIdle();}};
+const leave={contrast:hdrOff,motion:()=>{SM.last=null; btStop();},reflex:rStopRound,flash:()=>{TX.cont=false; TX.streak=0; if(TX.st!=='answer') txIdle();}};
 function setTab(name){
   if(!TABS.includes(name)) name='contrast';
   if(S.tab!==name) leave[S.tab]?.();
@@ -994,6 +1064,7 @@ addEventListener('keydown',e=>{
   const typing=e.target.tagName==='INPUT'&&e.target.type!=='range', onBtn=e.target.tagName==='BUTTON';
   const space=e.code==='Space'||e.key===' '; // virtual keyboards may send key without code
   if(S.tab==='reflex'&&!typing&&!onBtn&&(space||e.key==='Enter')){e.preventDefault(); if(!e.repeat) rHit(e.timeStamp); return;}
+  if(S.tab==='motion'&&btOn()&&!typing){const k=e.key.toLowerCase(); if(k==='a'||k==='b'){e.preventDefault(); if(!e.repeat) btAnswer(k.toUpperCase());} return;} // letters never press a button, so these work wherever the focus is
   if(S.tab==='flash'&&!typing){
     if(space&&!onBtn){e.preventDefault(); if(!e.repeat) txGo(); return;}
     const n=parseInt(e.key,10); if(n>=1&&n<=6) txAnswer(n-1);

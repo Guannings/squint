@@ -37,6 +37,13 @@ test('Colour: the grid, the three tries, and how far picking blind gets', () => 
   says('Level 1 in one game out of 3, level 3 in one out of 85, level 5 in one out of about 5,900');
 });
 
+test('Motion: sixteen rounds in a blind test, and the odds of guessing well', () => {
+  const n = value('BT_N'), tail = k => { let c = 1, sum = 0; for (let i = 0; i <= n; i++) { if (i >= k) sum += c; c = c * (n - i) / (i + 1); } return sum / 2 ** n; };
+  assert.equal(n, 16); says('asks which lane is smoother, sixteen times'); says('in how many of 16 rounds'); says('out of 16.');
+  assert.deepEqual([12, 13].map(k => Math.round(1 / tail(k))), [26, 94]); says('8 of 16 on average; 12 or more in one test out of 26, 13 or more in one out of 94');
+  assert.ok(tail(12) < 1 / 20 && tail(11) > 1 / 20); says('less than one time in 20');
+});
+
 test('Reflex: five starts in a row, and 100 ms for a jump start', () => {
   assert.equal(value('SET'), 5); says('The lowest median of five starts in a row with no jump start');
   assert.equal(value('FALSE_START'), 100); says('less than 100 ms after, is a jump start');

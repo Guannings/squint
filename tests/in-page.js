@@ -72,6 +72,18 @@
     start(ms) { w.reflex.lightsOut(); w.pass(ms); w.press('#rArea'); return w.text('#rText'); },
     jump() { w.press('#rArea'); w.frames(20); w.press('#rArea'); return w.text('#rText'); }, // pressed while the lights are still coming on
   };
+  w.motion = {
+    // on how many of the next n frames each lane's text moves
+    moves(n) { const at = () => [w.$('#mTrA').style.transform, w.$('#mTrB').style.transform]; let last = at(), a = 0, c = 0; for (let i = 0; i < n; i++) { w.frame(); const now = at(); if (now[0] !== last[0]) a++; if (now[1] !== last[1]) c++; last = now; } return [a, c]; },
+    held() { const [a, c] = w.motion.moves(24); return a < c ? 'A' : c < a ? 'B' : null; },  // the lane that is held back, as a perfect eye would find it
+    asking: () => w.shown('#mAsk') && !w.$('#mAsk [data-lane="A"]').disabled,
+    // one whole blind test: `right(i)` says whether round i is to be answered rightly; returns what the page says at the end
+    play(right = () => true, seen = []) {
+      w.click('#mBlind');
+      for (let i = 0; i < 16; i++) { w.until(() => w.motion.asking()); const held = w.motion.held(); seen.push(held); w.click(`#mAsk [data-lane="${right(i) === (held === 'B') ? 'A' : 'B'}"]`); }
+      w.until(() => w.shown('#mMsg')); return w.text('#mMsg');
+    },
+  };
   w.colour = {
     odd: () => w.all('#kGrid .tile').find(b => b.style.background.includes('display-p3')),
     other: () => w.all('#kGrid .tile').find(b => !b.style.background.includes('display-p3') && !b.classList.contains('x')),

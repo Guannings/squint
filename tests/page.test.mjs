@@ -56,6 +56,7 @@ test('every tab draws in both languages, on a desk and on phones down to 360 wid
       const fits = s => { const e = w.$(s); return e.scrollWidth <= e.clientWidth + 1; }; // nothing in it reaches past its right edge
       for (const t of ['contrast', 'colour', 'motion', 'reflex', 'flash']) {
         w.click(`.tab[data-tab="${t}"]`); w.frames(40);
+        if (t === 'motion') { w.click('#mBlind'); w.until(() => !w.$('#mAsk [data-lane="A"]').disabled); }   // the widest row of that tab: the question and its buttons
         if (t === 'flash') { w.click('#xGo'); w.until(() => w.all('#xOpts .opt').length > 0); }                  // and of this one: the six words
         out.push([t, ['html', '#v-' + t, '.bar', '.side'].every(fits), w.text('#v-' + t).length > 0]);
       }
